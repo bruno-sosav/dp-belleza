@@ -1,7 +1,6 @@
 /** Lo que sale por HTTP: solo lo que usa cada pantalla, nunca la fila entera. */
-import type { EstadoMiTurno, ReservaHecha } from "../services/turnos.usecases.js"
+import type { ReservaHecha } from "../services/turnos.usecases.js"
 import type { TurnoDeLaClienta, TurnoDelPanel } from "../models/turnos.ports.js"
-import { codigoDeTurno } from "../models/turno.model.js"
 
 const nombreCompleto = (c: { nombre: string; apellido: string | null }) => [c.nombre, c.apellido].filter(Boolean).join(" ")
 
@@ -29,25 +28,21 @@ export const aReserva = (t: TurnoDeLaClienta) => ({
   cliente: { nombre: nombreCompleto(t.cliente), telefono: t.cliente.telefono, email: t.cliente.email },
 })
 
-/** Mi turno. */
-export const aMiTurno = (s: EstadoMiTurno) => ({
-  codigo: codigoDeTurno(s.turno.id),
-  estado: s.turno.estado,
-  nombre: s.turno.cliente.nombre,
-  servicio: { id: s.turno.servicio.id, nombre: s.turno.servicio.nombre, duracionMin: s.turno.servicio.duracionMin },
-  fecha: s.turno.fecha,
-  hora: s.turno.horaInicio,
-  precio: s.turno.precio,
-  /** Si la web le muestra el botón de cancelar. */
-  puedeCancelar: s.puedeCancelar,
-  /** Si ya no puede sola porque falta poco (para explicarle y ofrecer WhatsApp). */
-  fueraDeTermino: s.fueraDeTermino,
-  horasMinimas: s.horasMinimas,
+/** Mi turno: solo lo del turno, nada de contacto (se ve con el DNI solo). */
+export const aMisTurnos = (r: { nombre: string; turnos: TurnoDeLaClienta[] }) => ({
+  nombre: r.nombre,
+  turnos: r.turnos.map((t) => ({
+    id: t.id,
+    estado: t.estado,
+    servicio: { id: t.servicio.id, nombre: t.servicio.nombre, duracionMin: t.servicio.duracionMin },
+    fecha: t.fecha,
+    hora: t.horaInicio,
+    precio: t.precio,
+  })),
 })
 
 /** La página de vuelta de Mercado Pago. */
 export const aSena = (t: TurnoDeLaClienta) => ({
-  codigo: codigoDeTurno(t.id),
   estado: t.estado,
   canceladoPor: t.canceladoPor,
   sena: t.sena ? { monto: t.sena.monto, estado: t.sena.estado } : null,

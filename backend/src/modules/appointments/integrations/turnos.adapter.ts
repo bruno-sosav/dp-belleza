@@ -58,7 +58,6 @@ export const cajaDeTurnos: CajaDeTurnos = {
 /** Ajustes del negocio (admin). */
 export const configuracionDeTurnos: ConfiguracionDeTurnos = {
   porcentajeSena: () => ajustes.porcentajeSena(),
-  horasParaCancelar: () => ajustes.horasParaCancelar(),
 }
 
 

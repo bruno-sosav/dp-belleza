@@ -1,10 +1,8 @@
 import { ADMIN_EMAIL, ADMIN_PASSWORD, CLIENTA, PANEL, WEB, expect, limpiar, test } from "./base"
 
 // La vida de un turno de punta a punta: la clienta reserva en la web, la dueña la ve
-// en el panel y la clienta lo cancela desde "Mi turno".
+// en el panel y la clienta lo encuentra con su DNI en "Mi turno".
 test.describe.serial("Turno de punta a punta", () => {
-  let codigo = ""
-
   test.beforeAll(limpiar)
   test.afterAll(limpiar)
 
@@ -58,8 +56,6 @@ test.describe.serial("Turno de punta a punta", () => {
     expect((await reserva).status()).toBe(201)
 
     await expect(page.getByRole("heading", { name: "¡Turno reservado!" })).toBeVisible()
-    codigo = (await page.getByText(/^DP-\d+$/).textContent())!.trim()
-    expect(codigo).toMatch(/^DP-\d+$/)
   })
 
   test("la dueña ve a la clienta y su turno en el panel", async ({ page }) => {
@@ -79,16 +75,15 @@ test.describe.serial("Turno de punta a punta", () => {
     await expect(page.getByText("DNI 99.559.801")).toBeVisible()
   })
 
-  test("la clienta cancela su turno desde Mi turno", async ({ page }) => {
+  test("la clienta ve su turno en Mi turno con el DNI y puede pedir cancelarlo por WhatsApp", async ({ page }) => {
     await page.goto(`${WEB}/mi-turno`)
-    await page.getByLabel("Código del turno").fill(codigo)
-    await page.getByLabel("Teléfono").fill(CLIENTA.telefono)
-    await page.getByRole("button", { name: "Buscar mi turno" }).click()
+    await page.getByLabel("DNI").fill(CLIENTA.dni)
+    await page.getByRole("button", { name: "Ver mis turnos" }).click()
 
-    await page.getByRole("button", { name: "Cancelar mi turno" }).click()
-    const cancelacion = page.waitForResponse((r) => r.url().endsWith("/api/turnos/mi-turno/cancelar"))
-    await page.getByRole("button", { name: "Sí, cancelar" }).click()
-    expect((await cancelacion).ok()).toBe(true)
-    await expect(page.getByText("Listo, tu turno quedó cancelado.")).toBeVisible()
+    await expect(page.getByRole("heading", { name: /^¡Hola,/ })).toBeVisible()
+    // Un turno, con su botón para pedir la cancelación.
+    const whatsapp = page.getByRole("link", { name: "Cancelar o cambiar por WhatsApp" })
+    await expect(whatsapp).toHaveCount(1)
+    await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\//)
   })
 })

@@ -25,15 +25,6 @@ export type Turno = {
 
 // ---------------------------------------------------------------- reglas
 
-/** El código que ve la clienta: "DP-000123". Sale del id, así lo puede dictar en el local. */
-export const codigoDeTurno = (id: number) => `DP-${String(id).padStart(6, "0")}`
-
-/** "DP-000123", "dp 123", "123" → 123. null si no tiene números. */
-export function idDesdeCodigo(texto: string): number | null {
-  const n = Number(texto.replace(/\D/g, ""))
-  return Number.isInteger(n) && n > 0 ? n : null
-}
-
 /** Si un turno de ese día y hora ya empezó. */
 export function yaEmpezo(fecha: string, inicioMin: number, ahora: Momento): boolean {
   return fecha < ahora.fecha || (fecha === ahora.fecha && inicioMin <= ahora.minutos)
@@ -56,17 +47,6 @@ export function problemaAlMover(estado: EstadoTurno, pasado: boolean): { tipo: "
     return { tipo: "invalido", mensaje: `Este turno figura como ${estado === "completado" ? "completado" : '"no vino"'}: solo se puede corregir a un horario que ya pasó.` }
   }
   return null
-}
-
-/** La clienta cancela sola hasta `horasMinimas` antes (0 = hasta que empiece). */
-export function puedeCancelar(inicio: string, ahora: string, horasMinimas: number): boolean {
-  const aMs = (dt: string) => {
-    const [f, h] = dt.split(" ")
-    const [y, m, d] = f.split("-").map(Number)
-    const [hh, mm] = h.split(":").map(Number)
-    return new Date(y, m - 1, d, hh, mm).getTime()
-  }
-  return aMs(inicio) - aMs(ahora) >= horasMinimas * 3_600_000 && aMs(inicio) > aMs(ahora)
 }
 
 export const esPedido = (estado: EstadoTurno) => estado === "reservado" || estado === "confirmado"

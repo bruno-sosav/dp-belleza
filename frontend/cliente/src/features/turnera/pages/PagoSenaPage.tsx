@@ -61,7 +61,7 @@ export default function PagoSenaPage() {
         <p className="mx-auto mt-3 max-w-md text-ink-soft">
           {cancelado
             ? t.canceladoPor === "clienta"
-              ? "Lo cancelaste desde Mi turno. Si querés, reservá otro día."
+              ? "Este turno fue cancelado. Si querés, reservá otro día."
               : "El local canceló este turno. Escribinos si tenés dudas."
             : pagada
             ? `Recibimos tu seña de ${formatPrice(t.sena.monto)}. El resto (${formatPrice(t.precio - t.sena.monto)}) lo abonás en el local.`
@@ -71,7 +71,7 @@ export default function PagoSenaPage() {
         </p>
 
         <div className={`${cardClass} mt-8 p-5 text-left`}>
-          <p className="text-xs uppercase tracking-[0.15em] text-ink-soft/70">Turno {t.codigo}</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-ink-soft/70">Tu turno</p>
           <p className="mt-2 font-display text-lg font-semibold text-ink">{t.servicio}</p>
           <p className="mt-1 text-ink">
             {formatLongDate(fecha)} · {formatTime(t.hora)}
@@ -110,7 +110,7 @@ export default function PagoSenaPage() {
             </>
           )}
         </div>
-        {pagada && <p className="mt-6 text-sm text-ink-soft">Guardá tu código {t.codigo}: con él y tu teléfono podés ver o cancelar el turno en “Mi turno”.</p>}
+        {pagada && <p className="mt-6 text-sm text-ink-soft">Tus turnos los ves en “Mi turno” con tu DNI.</p>}
       </div>
     </div>
   )

@@ -12,16 +12,16 @@ import type {
   ReservarTurno,
   VerTurnos,
 } from "../services/turnos.usecases.js"
-import { aLinkDePago, aMiTurno, aReserva, aReservaHecha, aSena, aTurnoDelPanel } from "../schemas/turnos.dto.js"
+import { aLinkDePago, aMisTurnos, aReserva, aReservaHecha, aSena, aTurnoDelPanel } from "../schemas/turnos.dto.js"
 import {
   cambiosTurno,
   completar,
   filtrosTurnos,
   idParam,
-  identificacion,
   nuevoEstado,
   pagoId,
   reconocerClienta,
+  miTurno,
   reservaWeb,
   tokenPublico,
   tokenSena,
@@ -57,12 +57,7 @@ export class TurnosController {
     res.json(aReserva(await this.casos.ver.reserva(tokenPublico.parse(req.params.token))))
   }
   buscarMiTurno = async (req: Request, res: Response) => {
-    const { codigo, telefono } = identificacion.parse(req.body)
-    res.json(aMiTurno(await this.casos.miTurno.buscar(codigo, telefono)))
-  }
-  cancelarMiTurno = async (req: Request, res: Response) => {
-    const { codigo, telefono } = identificacion.parse(req.body)
-    res.json(aMiTurno(await this.casos.miTurno.cancelar(codigo, telefono)))
+    res.json(aMisTurnos(await this.casos.miTurno.buscar(miTurno.parse(req.body).dni)))
   }
   sena = async (req: Request, res: Response) => {
     res.json(aSena(await this.casos.senas.consultar(tokenSena.parse(req.params.token), pagoId.parse(req.query.payment_id))))

@@ -6,7 +6,7 @@ import type { Transaccion, UnidadDeTrabajo } from "../../../core/transaccion.por
 import { ocupaAgenda, puedeCambiarEstadoTurno, requiereHaberEmpezado, type EstadoTurno } from "../models/estados.model.js"
 import { MAX_TURNOS_PEDIDOS_WEB, problemaDeAnticipacion } from "../models/reglasReserva.model.js"
 import { montoSena, referenciaDeSena, resultadoDelPago, SENA_MINUTOS, type PagoDeSena } from "../models/sena.model.js"
-import { esPedido, problemaAlDar, problemaAlMover, puedeCancelar, yaEmpezo } from "../models/turno.model.js"
+import { esPedido, problemaAlDar, problemaAlMover, yaEmpezo } from "../models/turno.model.js"
 import type { ConfiguracionDeReservas } from "../models/agenda.ports.js"
 import type {
   AvisosDeTurnos,
@@ -326,49 +326,15 @@ export class VerTurnos {
   }
 }
 
-export type EstadoMiTurno = { turno: TurnoDeLaClienta; puedeCancelar: boolean; fueraDeTermino: boolean; horasMinimas: number }
-
-/** Código o teléfono incorrecto dan el mismo error: no se revela cuál falló. */
+/** Mi turno: con el DNI, sus próximos turnos. Para cancelar escribe por WhatsApp y la dueña lo hace desde el panel. */
 export class MiTurno {
   constructor(private d: TurnosDeps) {}
 
-  private async situacion(t: TurnoDeLaClienta): Promise<EstadoMiTurno> {
-    const horasMinimas = await this.d.configuracion.horasParaCancelar()
+  async buscar(dni: string): Promise<{ nombre: string; turnos: TurnoDeLaClienta[] }> {
+    const clienta = await this.d.clientes.porDni(dni)
+    if (!clienta) throw noExiste("No encontramos turnos con ese DNI. Revisá que esté bien escrito.")
     const { fecha, minutos } = this.d.reloj.ahora()
-    const ahora = aDateTime(fecha, minutos)
-    const inicio = `${t.fecha} ${t.horaInicio}:00`
-    const pedido = esPedido(t.estado)
-    const puede = pedido && puedeCancelar(inicio, ahora, horasMinimas)
-    return { turno: t, puedeCancelar: puede, fueraDeTermino: pedido && inicio > ahora && !puede, horasMinimas }
-  }
-
-  private async buscarTurno(id: number, telefonoEscrito: string, tx?: Transaccion): Promise<TurnoDeLaClienta> {
-    const noEsta = noExiste("No encontramos un turno con ese código y ese teléfono. Revisá los dos datos.")
-    const telefono = await this.d.clientes.normalizarTelefono(telefonoEscrito)
-    if (!telefono) throw noEsta
-    const t = await this.d.consultas.deLaClienta(id, telefono, tx, { bloquear: Boolean(tx) })
-    if (!t) throw noEsta
-    return t
-  }
-
-  async buscar(id: number, telefono: string): Promise<EstadoMiTurno> {
-    return this.situacion(await this.buscarTurno(id, telefono))
-  }
-
-  async cancelar(id: number, telefono: string): Promise<EstadoMiTurno> {
-    await this.d.unidad.ejecutar(async (tx) => {
-      const s = await this.situacion(await this.buscarTurno(id, telefono, tx))
-      if (s.turno.estado === "cancelado") return // ya estaba: no es un error
-      if (!s.puedeCancelar) {
-        throw conflicto(
-          s.fueraDeTermino
-            ? `Faltan menos de ${s.horasMinimas} horas para tu turno: para cancelarlo, escribinos por WhatsApp.`
-            : "Este turno ya no se puede cancelar.",
-        )
-      }
-      await this.d.turnos.actualizar(id, { estado: "cancelado", canceladoPor: "clienta" }, tx)
-    })
-    return this.buscar(id, telefono)
+    return { nombre: clienta.nombre, turnos: await this.d.consultas.proximosPorDni(dni, aDateTime(fecha, minutos)) }
   }
 }
 

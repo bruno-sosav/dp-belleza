@@ -1,7 +1,6 @@
 /** Lecturas de turnos con su clienta y servicio en una sola consulta. Lo cobrado lo da payments. */
 import type { RowDataPacket } from "mysql2"
 import { ejecutor } from "../../../core/database/unidadDeTrabajo.database.js"
-import type { Transaccion } from "../../../core/transaccion.port.js"
 import type { EstadoTurno } from "../models/estados.model.js"
 import type { CajaDeTurnos, ConsultasDeTurnos, TurnoDeLaClienta, TurnoDelPanel } from "../models/turnos.ports.js"
 import { aTurno, COLUMNAS_TURNO } from "./turno.repository.js"
@@ -69,11 +68,12 @@ export class MySqlConsultasDeTurnos implements ConsultasDeTurnos {
     return rows[0] ? aDeLaClienta(rows[0]) : null
   }
 
-  async deLaClienta(id: number, telefono: string, tx?: Transaccion, { bloquear = false } = {}) {
-    const [rows] = await ejecutor(tx).query<RowDataPacket[]>(
-      `${SELECT_CLIENTA} WHERE t.id = ? AND c.telefono = ? ${bloquear ? "FOR UPDATE" : ""}`,
-      [id, telefono],
+  async proximosPorDni(dni: string, desde: string) {
+    const [rows] = await ejecutor().query<RowDataPacket[]>(
+      `${SELECT_CLIENTA} WHERE c.dni = ? AND t.fecha_hora_inicio > ? AND t.estado IN ('reservado', 'confirmado')
+        ORDER BY t.fecha_hora_inicio`,
+      [dni, desde],
     )
-    return rows[0] ? aDeLaClienta(rows[0]) : null
+    return rows.map(aDeLaClienta)
   }
 }

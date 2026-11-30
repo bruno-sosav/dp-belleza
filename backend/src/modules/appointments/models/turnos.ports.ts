@@ -66,8 +66,8 @@ export interface ConsultasDeTurnos {
   delPanelEntre(desde: string, hasta: string, estado?: EstadoTurno): Promise<TurnoDelPanel[]>
   porTokenPublico(token: string): Promise<TurnoDeLaClienta | null>
   porTokenDeSena(token: string): Promise<TurnoDeLaClienta | null>
-  /** Mi turno: solo si el código Y el teléfono coinciden. */
-  deLaClienta(id: number, telefono: string, tx?: Transaccion, opciones?: { bloquear?: boolean }): Promise<TurnoDeLaClienta | null>
+  /** Mi turno: los reservados o confirmados de la clienta con ese DNI que empiezan después de `desde` ("2026-10-20 14:30:00"). */
+  proximosPorDni(dni: string, desde: string): Promise<TurnoDeLaClienta[]>
 }
 
 // ---------------------------------------------------------------- otros módulos
@@ -116,7 +116,6 @@ export interface CajaDeTurnos {
 /** De la configuración del negocio (admin). */
 export interface ConfiguracionDeTurnos {
   porcentajeSena(): Promise<number>
-  horasParaCancelar(): Promise<number>
 }
 
 /** Eventos de turnos para quien se suscriba (recordatorios), sin conocerlo: evita dependencias circulares. */

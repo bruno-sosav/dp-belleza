@@ -115,11 +115,6 @@ function toContacto(contact: BookingContact) {
   }
 }
 
-/** Código que ve la clienta: "DP-000123". Sale del id real, así lo puede dictar en el local. */
-export function bookingCode(id: number) {
-  return `DP-${String(id).padStart(6, "0")}`
-}
-
 /** Lo que devuelve GET /api/turnos/reserva/:token. */
 type ReservaGuardada = {
   id: number

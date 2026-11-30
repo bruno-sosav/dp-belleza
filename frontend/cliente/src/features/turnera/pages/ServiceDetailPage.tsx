@@ -121,7 +121,7 @@ export default function ServiceDetailPage() {
           <div className={`${cardClass} mt-6 bg-cream-dark/40`}>
             <ul className="space-y-2 text-xs leading-relaxed text-ink-soft">
               <li>✓ Reserva sin seña — abonás en el local al finalizar</li>
-              {negocio && <li>✓ Podés cancelar desde la web {textoCancelacion(negocio.cancelacionHoras)}</li>}
+              {negocio && <li>✓ Podés cancelar por WhatsApp {textoCancelacion(negocio.cancelacionHoras)}</li>}
               <li>✓ El turno reserva {formatDuration(service.durationMin)} exclusivos para vos</li>
             </ul>
           </div>

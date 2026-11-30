@@ -1,7 +1,7 @@
-import { useCallback, useState } from "react"
+import { useCallback } from "react"
 import { Link, useLocation, useSearchParams } from "react-router-dom"
 import type { ConfirmedBooking } from "../api/reserva.api"
-import { bookingCode, fetchConfirmedBooking } from "../api/reserva.api"
+import { fetchConfirmedBooking } from "../api/reserva.api"
 import { useApi } from "../../../shared/lib/useApi"
 import { PageLoading } from "../components/LoadState"
 import { textoCancelacion } from "../api/miTurno.api"
@@ -17,33 +17,6 @@ function Row({ label, value }: { label: string; value: string }) {
     <div className="flex items-start justify-between gap-4 border-b border-cream-dark py-3 text-sm last:border-0">
       <span className="text-ink-soft">{label}</span>
       <span className="text-right font-medium text-ink">{value}</span>
-    </div>
-  )
-}
-
-/** El código, grande y con "Copiar": es lo que la clienta necesita para ver o cancelar su turno. */
-function CodigoDeTurno({ codigo }: { codigo: string }) {
-  const [copiado, setCopiado] = useState(false)
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(codigo)
-      setCopiado(true)
-      setTimeout(() => setCopiado(false), 2500)
-    } catch {
-      // Sin permiso para copiar: el código igual queda a la vista.
-    }
-  }
-  return (
-    <div className="mx-auto mt-8 max-w-md rounded border-2 border-dashed border-leaf/50 bg-surface px-6 py-6 text-center">
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-leaf">Tu código de turno</p>
-      <p className="mt-2 font-mono text-4xl font-bold tracking-wider text-ink sm:text-5xl">{codigo}</p>
-      <button type="button" onClick={copiar} className={`${secondaryButtonClass} mt-4`}>
-        {copiado ? "¡Copiado!" : "Copiar código"}
-      </button>
-      <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-        <strong className="text-ink">Anotalo o sacale una captura.</strong> Con este código y tu teléfono podés ver o cancelar tu turno
-        en <span className="font-medium text-ink">Mi turno</span>.
-      </p>
     </div>
   )
 }
@@ -101,8 +74,6 @@ export default function BookingConfirmedPage() {
           </p>
         </div>
 
-        <CodigoDeTurno codigo={bookingCode(booking.id)} />
-
         <div className={`${cardClass} mt-10`}>
           <h2 className="font-display text-base font-semibold text-ink">Detalle de tu turno</h2>
           <div className="mt-4">
@@ -130,15 +101,11 @@ export default function BookingConfirmedPage() {
           <ul className="mt-3 space-y-2 text-xs leading-relaxed text-ink-soft">
             <li>· Llegá 5 minutos antes para no perder tiempo de sesión.</li>
             <li>
-              · Si no podés venir, cancelalo en{" "}
-              <Link
-                to="/mi-turno"
-                state={{ codigo: bookingCode(booking.id), telefono: contact.phone }}
-                className="font-medium text-leaf underline"
-              >
+              · Tus turnos los ves en{" "}
+              <Link to="/mi-turno" className="font-medium text-leaf underline">
                 Mi turno
               </Link>{" "}
-              con tu código{negocio ? `, ${textoCancelacion(negocio.cancelacionHoras)}` : ""}.
+              con tu DNI. Si no podés venir, avisanos por WhatsApp{negocio ? ` ${textoCancelacion(negocio.cancelacionHoras)}` : ""}.
             </li>
             <li>· El pago se realiza en el local al finalizar el tratamiento.</li>
           </ul>

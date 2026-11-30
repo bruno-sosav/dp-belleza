@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { montoSena, resultadoDelPago, type PagoDeSena } from "../../src/modules/appointments/models/sena.model.js"
-import { codigoDeTurno, idDesdeCodigo, problemaAlDar, problemaAlMover, yaEmpezo } from "../../src/modules/appointments/models/turno.model.js"
+import { problemaAlDar, problemaAlMover, yaEmpezo } from "../../src/modules/appointments/models/turno.model.js"
 
 const ahora = { fecha: "2030-01-10", minutos: 12 * 60 }
 
 describe("turno", () => {
-  it("código de la clienta ida y vuelta", () => {
-    expect(codigoDeTurno(123)).toBe("DP-000123")
-    expect(idDesdeCodigo("dp 123")).toBe(123)
-    expect(idDesdeCodigo("DP-000123")).toBe(123)
-    expect(idDesdeCodigo("abc")).toBeNull()
-  })
-
   it("ya empezó: antes de hoy, o hoy a esta hora o antes", () => {
     expect(yaEmpezo("2030-01-09", 23 * 60, ahora)).toBe(true)
     expect(yaEmpezo("2030-01-10", 12 * 60, ahora)).toBe(true)

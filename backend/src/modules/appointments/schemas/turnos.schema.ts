@@ -2,7 +2,6 @@
 import { z } from "zod"
 import { fechaISO, horaHM } from "../../../core/validacion.schema.js"
 import { ESTADOS_TURNO } from "../models/estados.model.js"
-import { idDesdeCodigo } from "../models/turno.model.js"
 
 export const idParam = z.coerce.number().int().positive()
 
@@ -79,15 +78,8 @@ export const filtrosTurnos = (hoy: string) =>
     .refine((f) => f.desde <= f.hasta, { message: "`desde` no puede ser posterior a `hasta`", path: ["hasta"] })
     .refine((f) => diasEntre(f.desde, f.hasta) <= MAX_DIAS_RANGO, { message: `El rango no puede superar los ${MAX_DIAS_RANGO} días`, path: ["hasta"] })
 
-/** Mi turno: "DP-000123", "dp 123" o "123", y el teléfono. */
-export const identificacion = z.object({
-  codigo: z
-    .string()
-    .trim()
-    .transform((v) => idDesdeCodigo(v) ?? 0)
-    .pipe(z.number().int().positive({ message: "Revisá el código del turno" })),
-  telefono: z.string().trim().min(6).max(30),
-})
+/** Mi turno: solo el DNI. */
+export const miTurno = z.object({ dni })
 
 export const tokenSena = z.string().regex(/^[0-9a-f]{32}$/, "Link de pago inválido")
 export const tokenPublico = z.string().regex(/^[0-9a-f]{32}$/)

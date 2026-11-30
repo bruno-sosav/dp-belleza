@@ -1,13 +1,17 @@
 /** La reserva desde la web: lo que hace la clienta en /reservar. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { api, cerrar, diaAbierto, diaCerrado, horaCerrada, libres, limpiar, masMinutos, servicioCorto, telefono, telefonoEscrito } from "./ayuda.js"
+import type { RowDataPacket } from "mysql2"
+import { pool } from "../../src/core/database/conexion.database.js"
+import { api, cerrar, diaAbierto, diaCerrado, horaCerrada, libres, limpiar, masMinutos, servicioCorto, telefono, telefonoEscrito, token } from "./ayuda.js"
 
 let dia: string
 let horas: string[]
 let servicio: Awaited<ReturnType<typeof servicioCorto>>
+let auth: { Authorization: string }
 
 beforeAll(async () => {
   await limpiar()
+  auth = { Authorization: `Bearer ${await token()}` }
   servicio = await servicioCorto()
   dia = await diaAbierto(1)
   // Horarios libres separados por más de la duración del servicio, para que no se pisen entre sí.
@@ -17,6 +21,9 @@ beforeAll(async () => {
   }
 })
 afterAll(cerrar)
+
+/** Cancelar es cosa de la dueña, desde el panel. */
+const cancelar = (id: number) => api().patch(`/api/admin/turnos/${id}/estado`).set(auth).send({ estado: "cancelado" })
 
 const reservar = (hora: string, n = 1, extra: Record<string, unknown> = {}) =>
   api()
@@ -59,8 +66,8 @@ describe("reserva web", () => {
       .post("/api/turnos")
       .send({ servicioId: servicio.id, fecha: dia, hora: horas[1], contacto: { nombreCompleto: "Otro Nombre", telefono: telefono(1).slice(3) } })
     expect(r.status).toBe(201)
-    const mio = await api().post("/api/turnos/mi-turno").send({ codigo: String(r.body.id), telefono: telefonoEscrito(1) })
-    expect(mio.body.nombre).toBe("Test")
+    const [filas] = await pool.query<RowDataPacket[]>("SELECT nombre FROM clientes WHERE telefono = ?", [telefono(1)])
+    expect(filas.map((f) => f.nombre)).toEqual(["Test"])
   })
 
   it("guarda el cumpleaños opcional y rechaza uno que no existe", async () => {
@@ -76,14 +83,14 @@ describe("reserva web", () => {
       .post("/api/turnos")
       .send({ servicioId: servicio.id, fecha: dia, hora: horas[3], dni, pago: "efectivo", contacto: { nombreCompleto: "Test Reserva", telefono: telefonoEscrito(6) } })
     expect(primera.status, JSON.stringify(primera.body)).toBe(201)
-    await api().post("/api/turnos/mi-turno/cancelar").send({ codigo: String(primera.body.id), telefono: telefonoEscrito(6) })
+    await cancelar(primera.body.id)
 
     expect((await api().post("/api/turnos/clienta").send({ dni })).body).toEqual({ nombre: "Test" })
     const segunda = await api().post("/api/turnos").send({ servicioId: servicio.id, fecha: dia, hora: horas[3], dni, pago: "efectivo" })
     expect(segunda.status, JSON.stringify(segunda.body)).toBe(201)
     expect(segunda.body.sena).toBeUndefined()
     // Libera el horario para el test del teléfono.
-    await api().post("/api/turnos/mi-turno/cancelar").send({ codigo: String(segunda.body.id), telefono: telefonoEscrito(6) })
+    await cancelar(segunda.body.id)
   })
 
   it("sin datos y con un DNI que no es de nadie, pide completarlos (400); un DNI mal escrito, también", async () => {

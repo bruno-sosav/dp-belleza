@@ -1,5 +1,5 @@
 /**
- * Web (/api/turnos): POST /, /clienta, /reserva/:token, /mi-turno…, /sena/:token…
+ * Web (/api/turnos): POST /, /clienta, /reserva/:token, /mi-turno, /sena/:token…
  * Panel (/api/admin): /turnos, /turnos/:id, /turnos/:id/estado, /turnos/:id/completar.
  */
 import { Router } from "express"
@@ -18,7 +18,7 @@ export function rutasTurnosWeb(c: TurnosController): Router {
     soloExitosos: true,
     mensaje: "Hiciste muchas reservas seguidas. Si necesitás más turnos, escribinos por WhatsApp.",
   })
-  // Mi turno: que no se pueda probar códigos ajenos a lo bruto.
+  // Mi turno y reconocer el DNI: que no se puedan probar DNIs ajenos a lo bruto.
   const limiteMiTurno = limitarPorIp({
     maximo: 20,
     ventanaMs: 15 * 60_000,
@@ -29,9 +29,8 @@ export function rutasTurnosWeb(c: TurnosController): Router {
   // Por POST: el DNI no queda en la URL. Mismo límite que Mi turno contra probar DNIs ajenos.
   r.post("/clienta", limiteMiTurno, c.reconocer)
   r.get("/reserva/:token", c.reserva)
-  // Por POST y no GET: así el teléfono no queda en la URL ni en los logs.
+  // Por POST y no GET: así el DNI no queda en la URL ni en los logs.
   r.post("/mi-turno", limiteMiTurno, c.buscarMiTurno)
-  r.post("/mi-turno/cancelar", limiteMiTurno, c.cancelarMiTurno)
   r.get("/sena/:token", c.sena)
   r.post("/sena/:token/pagar", c.pagarSena)
   return r

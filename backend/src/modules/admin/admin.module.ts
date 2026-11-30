@@ -42,7 +42,6 @@ export const ajustes = {
   reglasDeReserva: async () => ({ minHoras: await leer.numero("reserva_anticipacion_min_horas"), maxDias: await leer.numero("reserva_anticipacion_max_dias") }),
   /** El % configurado (si se cobra o no depende además de Mercado Pago: eso lo decide turnos). */
   porcentajeSena: () => leer.numero("sena_porcentaje"),
-  horasParaCancelar: () => leer.numero("cancelacion_horas_minimas"),
   /** Dirección, email y WhatsApp del local (el remitente de los envíos). */
   contacto: async () => {
     const a = await leer.todos()

@@ -66,9 +66,9 @@ describe("arreglos de la revisión", () => {
     const r = await api().post("/api/turnos").send({ servicioId: servicio.id, fecha: dia, hora: (await libres(servicio.id, dia))[0], contacto: { nombreCompleto: "Test Pago", telefono: telefonoEscrito(72) } })
     const tk = "d".repeat(32)
     await pool.query("UPDATE turnos SET sena_monto = 1000, sena_estado = 'pendiente', sena_vence_at = NOW() + INTERVAL 30 MINUTE, sena_token = ? WHERE id = ?", [tk, r.body.id])
-    await api().post("/api/turnos/mi-turno/cancelar").send({ codigo: String(r.body.id), telefono: telefonoEscrito(72) })
+    await api().patch(`/api/admin/turnos/${r.body.id}/estado`).set(auth).send({ estado: "cancelado" })
     const s = await api().get(`/api/turnos/sena/${tk}`)
-    expect(s.body).toMatchObject({ estado: "cancelado", canceladoPor: "clienta" })
+    expect(s.body).toMatchObject({ estado: "cancelado", canceladoPor: "local" })
   })
 
   it("entrar bien muchas veces no gasta intentos del login", async () => {
