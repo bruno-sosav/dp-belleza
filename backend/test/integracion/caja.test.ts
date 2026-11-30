@@ -29,7 +29,7 @@ describe("caja", () => {
   it("no deja completar un turno que no empezó", async () => {
     const dia = await diaAbierto(10)
     const t = await api().post("/api/admin/turnos").set(auth).send({ clienteId, servicioId: servicio.id, fecha: dia, hora: (await libres(servicio.id, dia))[0] })
-    const r = await api().post(`/api/admin/turnos/${t.body.id}/completar`).set(auth).send({ cobro: { monto: 1000, medio: "efectivo" } })
+    const r = await api().post(`/api/admin/turnos/${t.body.id}/completar`).set(auth).send({ cobros: [{ monto: 1000, medio: "efectivo" }] })
     expect(r.status).toBe(400)
   })
 
@@ -44,7 +44,7 @@ describe("caja", () => {
 
   it("completar cobrando anota el cobro; deshacer el completado lo saca", async () => {
     await api().patch(`/api/admin/turnos/${turnoId}/estado`).set(auth).send({ estado: "confirmado" })
-    const r = await api().post(`/api/admin/turnos/${turnoId}/completar`).set(auth).send({ cobro: { monto: servicio.price, medio: "debito" } })
+    const r = await api().post(`/api/admin/turnos/${turnoId}/completar`).set(auth).send({ cobros: [{ monto: servicio.price, medio: "debito" }] })
     expect(r.status).toBe(200)
     expect(r.body).toMatchObject({ estado: "completado", cobrado: servicio.price })
     expect((await caja(ayer)).sinCobrar.some((x: { turnoId: number }) => x.turnoId === turnoId)).toBe(false)
@@ -56,10 +56,23 @@ describe("caja", () => {
   })
 
   it("completar sin cobrar ('todavía no cobré') y cobrar después, en partes", async () => {
-    const r = await api().post(`/api/admin/turnos/${turnoId}/completar`).set(auth).send({ cobro: null })
+    const r = await api().post(`/api/admin/turnos/${turnoId}/completar`).set(auth).send({ cobros: [] })
     expect(r.body).toMatchObject({ estado: "completado", cobrado: 0 })
     await api().post("/api/admin/cobros").set(auth).send({ monto: 1000, medio: "efectivo", concepto: "turno", turnoId })
     expect((await caja(ayer)).sinCobrar.find((x: { turnoId: number }) => x.turnoId === turnoId)).toMatchObject({ falta: servicio.price - 1000 })
+  })
+
+  it("completar con dos medios de pago: una parte en efectivo y el resto con débito", async () => {
+    await api().patch(`/api/admin/turnos/${turnoId}/estado`).set(auth).send({ estado: "confirmado" })
+    const efectivo = Math.floor(servicio.price / 2)
+    const r = await api()
+      .post(`/api/admin/turnos/${turnoId}/completar`)
+      .set(auth)
+      .send({ cobros: [{ monto: efectivo, medio: "efectivo" }, { monto: servicio.price - efectivo, medio: "debito" }] })
+    expect(r.status, JSON.stringify(r.body)).toBe(200)
+    expect(r.body).toMatchObject({ estado: "completado", cobrado: servicio.price })
+    const medios = (await caja()).cobros.filter((x: { turno: { id: number } | null }) => x.turno?.id === turnoId).map((x: { medio: string }) => x.medio)
+    expect(medios.sort()).toEqual(["debito", "efectivo"])
   })
 
   it("los totales del día suman por medio de pago", async () => {

@@ -145,8 +145,8 @@ export default function AgendaPage() {
                       turno={t}
                       ahora={ahora}
                       onCambiarEstado={(estado) => agenda.cambiarEstado(t.id, estado)}
-                      onCompletar={(cobro) => agenda.completar(t.id, cobro)}
-                      onCobrar={(cobro) => agenda.cobrar(t.id, cobro)}
+                      onCompletar={(cobros) => agenda.completar(t.id, cobros)}
+                      onCobrar={(cobros) => agenda.cobrar(t.id, cobros)}
                       onEditar={() => setFormulario({ fecha: t.fecha, turno: t })}
                     />
                   ))}
@@ -194,8 +194,8 @@ export default function AgendaPage() {
           turno={elegido}
           ahora={ahora}
           onCambiarEstado={(estado) => agenda.cambiarEstado(elegido.id, estado)}
-          onCompletar={(cobro) => agenda.completar(elegido.id, cobro)}
-          onCobrar={(cobro) => agenda.cobrar(elegido.id, cobro)}
+          onCompletar={(cobros) => agenda.completar(elegido.id, cobros)}
+          onCobrar={(cobros) => agenda.cobrar(elegido.id, cobros)}
           onEditar={() => {
             setElegidoId(null)
             setFormulario({ fecha: elegido.fecha, turno: elegido })

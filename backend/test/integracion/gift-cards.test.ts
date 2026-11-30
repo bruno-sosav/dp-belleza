@@ -150,7 +150,7 @@ describe("gift cards", () => {
     const t = (await api().post("/api/admin/turnos").set(auth).send({ clienteId, servicioId: servicio.id, fecha, hora: "06:30", fueraDeHorario: true })).body
     await api().patch(`/api/admin/turnos/${t.id}/estado`).set(auth).send({ estado: "confirmado" })
 
-    const r = await api().post(`/api/admin/turnos/${t.id}/completar`).set(auth).send({ cobro: { monto: servicio.price, medio: "gift_card", giftCard: nueva.codigo } })
+    const r = await api().post(`/api/admin/turnos/${t.id}/completar`).set(auth).send({ cobros: [{ monto: servicio.price, medio: "gift_card", giftCard: nueva.codigo }] })
     expect(r.status).toBe(200)
     expect(r.body.cobrado).toBe(servicio.price)
     expect(await saldo(nueva.codigo)).toBe(50000 - servicio.price)

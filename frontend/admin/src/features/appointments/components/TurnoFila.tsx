@@ -46,9 +46,10 @@ export default function TurnoFila({
   ahora: Ahora
   onCambiarEstado: (estado: EstadoTurno) => Promise<void>
   /** Completado: marca el turno y anota lo cobrado (null = "todavía no cobré"). */
-  onCompletar: (cobro: CobroElegido | null) => Promise<void>
+  /** Vacío = "todavía no cobré". */
+  onCompletar: (cobros: CobroElegido[]) => Promise<void>
   /** Cobrar lo que falta de un turno ya completado. */
-  onCobrar: (cobro: CobroElegido) => Promise<void>
+  onCobrar: (cobros: CobroElegido[]) => Promise<void>
   /** Abre el formulario para cambiar día, hora, servicio o nota. */
   onEditar?: () => void
   /** Para listas de varios días: muestra "lun 13/10" arriba de la hora. */
@@ -77,8 +78,8 @@ export default function TurnoFila({
     }
   }
 
-  async function guardarCobro(cobro: CobroElegido | null) {
-    await (cobrando === "completar" ? onCompletar(cobro) : onCobrar(cobro!))
+  async function guardarCobro(cobros: CobroElegido[]) {
+    await (cobrando === "completar" ? onCompletar(cobros) : onCobrar(cobros))
     setCobrando(null)
   }
 
@@ -93,8 +94,9 @@ export default function TurnoFila({
             montoSugerido={falta}
             detalle={detalleCobro(turno)}
             textoGuardar={cobrando === "completar" ? "Completado y cobrado" : "Guardar cobro"}
+            variosMedios
             onGuardar={guardarCobro}
-            onSinCobrar={cobrando === "completar" ? () => guardarCobro(null) : undefined}
+            onSinCobrar={cobrando === "completar" ? () => guardarCobro([]) : undefined}
             onCancelar={() => setCobrando(null)}
           />
         ) : abierto ? (

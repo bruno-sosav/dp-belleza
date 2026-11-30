@@ -51,15 +51,18 @@ export const cambiosTurno = z.object({
 
 export const nuevoEstado = z.object({ estado: z.enum(ESTADOS_TURNO) })
 
+/** Vacío = "todavía no cobré". Varios = pagó una parte con cada medio (10.000 en efectivo y el resto con débito). */
 export const completar = z.object({
-  cobro: z
-    .object({
-      monto: z.number().positive().max(100_000_000),
-      medio: z.enum(["efectivo", "debito", "credito", "transferencia", "mercadopago", "gift_card"]),
-      /** Solo con medio gift_card: el código. */
-      giftCard: z.string().trim().max(20).optional(),
-    })
-    .nullable(),
+  cobros: z
+    .array(
+      z.object({
+        monto: z.number().positive().max(100_000_000),
+        medio: z.enum(["efectivo", "debito", "credito", "transferencia", "mercadopago", "gift_card"]),
+        /** Solo con medio gift_card: el código. */
+        giftCard: z.string().trim().max(20).optional(),
+      }),
+    )
+    .max(6),
 })
 
 /** Hasta dos meses por pedido: alcanza para cualquier vista de agenda. */

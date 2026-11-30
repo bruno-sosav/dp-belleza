@@ -20,8 +20,8 @@ export default function ModalTurno({
   turno: Turno
   ahora: Ahora
   onCambiarEstado: (estado: EstadoTurno) => Promise<void>
-  onCompletar: (cobro: CobroElegido | null) => Promise<void>
-  onCobrar: (cobro: CobroElegido) => Promise<void>
+  onCompletar: (cobros: CobroElegido[]) => Promise<void>
+  onCobrar: (cobros: CobroElegido[]) => Promise<void>
   onEditar: () => void
   onCerrar: () => void
 }) {

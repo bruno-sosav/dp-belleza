@@ -297,10 +297,11 @@ export class CompletarTurno {
     private estados: CambiarEstadoTurno,
   ) {}
 
-  ejecutar(id: number, cobro: { monto: number; medio: string; giftCard?: string } | null): Promise<void> {
+  /** Todo o nada: si un cobro falla (una gift card sin saldo), el turno no queda completado a medias. */
+  ejecutar(id: number, cobros: { monto: number; medio: string; giftCard?: string }[]): Promise<void> {
     return this.d.unidad.ejecutar(async (tx) => {
       const { clienteId } = await this.estados.enTransaccion(id, "completado", tx)
-      if (cobro) await this.d.caja.cobrarTurno({ turnoId: id, clienteId, ...cobro }, tx)
+      for (const cobro of cobros) await this.d.caja.cobrarTurno({ turnoId: id, clienteId, ...cobro }, tx)
     })
   }
 }

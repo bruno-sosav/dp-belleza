@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { useCart } from "../../features/ecommerce/lib/carrito"
 import { useCategorias } from "../../features/ecommerce/api/catalogo.api"
-import AnnouncementBar from "./AnnouncementBar"
 import Brand from "./Brand"
 
 // En el mismo orden que las secciones de la portada, para que al bajar el link
@@ -77,8 +76,6 @@ export default function Navbar() {
         overHero ? "bg-transparent" : "bg-cream/95 shadow-[0_1px_16px_rgba(34,38,31,0.06)]"
       }`}
     >
-      <AnnouncementBar />
-
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <button
           type="button"

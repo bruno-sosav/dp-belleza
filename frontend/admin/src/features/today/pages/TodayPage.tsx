@@ -113,8 +113,8 @@ export default function TodayPage() {
       ahora={ahora}
       mostrarFecha={mostrarFecha}
       onCambiarEstado={(estado) => agenda.cambiarEstado(t.id, estado)}
-      onCompletar={(cobro) => agenda.completar(t.id, cobro)}
-      onCobrar={(cobro) => agenda.cobrar(t.id, cobro)}
+      onCompletar={(cobros) => agenda.completar(t.id, cobros)}
+      onCobrar={(cobros) => agenda.cobrar(t.id, cobros)}
       onEditar={() => setFormulario({ turno: t })}
     />
   )

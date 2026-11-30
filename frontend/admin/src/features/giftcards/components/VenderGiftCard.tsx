@@ -59,7 +59,7 @@ export default function VenderGiftCard({ onVendida, onCerrar }: { onVendida: () 
         montoSugerido={0}
         conGiftCard={false}
         textoGuardar="Vender gift card"
-        onGuardar={async ({ monto, medio }) => {
+        onGuardar={async ([{ monto, medio }]) => {
           if (!datos.nombre.trim()) throw new Error("Escribí arriba quién la compra.")
           if (medio === "gift_card") throw new Error("Elegí cómo te pagó.")
           const g = await venderGiftCard({

@@ -32,7 +32,7 @@ export default function RegistrarCobro({ onCambio }: { onCambio: () => void }) {
       </div>
       <FormCobro
         montoSugerido={0}
-        onGuardar={async (cobro) => {
+        onGuardar={async ([cobro]) => {
           if (!descripcion.trim()) throw new Error("Contá arriba, en una línea, qué es este cobro.")
           await registrarCobro({ ...cobro, concepto: "otro", descripcion: descripcion.trim() })
           setDescripcion("")

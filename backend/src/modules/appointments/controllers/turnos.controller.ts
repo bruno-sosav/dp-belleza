@@ -90,7 +90,7 @@ export class TurnosController {
   }
   completar = async (req: Request, res: Response) => {
     const id = idParam.parse(req.params.id)
-    await this.casos.completar.ejecutar(id, completar.parse(req.body).cobro)
+    await this.casos.completar.ejecutar(id, completar.parse(req.body).cobros)
     res.json(aTurnoDelPanel(await this.casos.ver.uno(id)))
   }
 }

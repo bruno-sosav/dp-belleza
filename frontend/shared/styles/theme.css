@@ -31,24 +31,3 @@ body {
   background-color: var(--color-rose);
   color: white;
 }
-
-@keyframes marquee {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-.marquee {
-  animation: marquee 22s linear infinite;
-  white-space: nowrap;
-  font-size: 0.75rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee {
-    animation: none;
-  }
-}

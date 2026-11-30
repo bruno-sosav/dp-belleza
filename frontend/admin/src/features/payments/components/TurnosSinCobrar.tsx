@@ -17,8 +17,9 @@ export default function TurnosSinCobrar({ turnos, onCambio }: { turnos: SinCobra
             <FormCobro
               montoSugerido={t.falta}
               detalle={`${t.cliente.nombre} · ${t.servicio} · precio ${formatPrice(t.precio)}${t.cobrado ? ` · ya pagó ${formatPrice(t.cobrado)}` : ""}`}
-              onGuardar={async (cobro) => {
-                await registrarCobro({ ...cobro, concepto: "turno", turnoId: t.turnoId })
+              variosMedios
+              onGuardar={async (cobros) => {
+                for (const cobro of cobros) await registrarCobro({ ...cobro, concepto: "turno", turnoId: t.turnoId })
                 setCobrando(null)
                 onCambio()
               }}

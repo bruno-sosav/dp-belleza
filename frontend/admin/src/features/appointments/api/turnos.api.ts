@@ -57,9 +57,9 @@ export function crearTurno(datos: NuevoTurno) {
   return api<Turno>("/api/admin/turnos", { metodo: "POST", cuerpo: datos })
 }
 
-/** Completa y registra el cobro en una sola operación. `cobro: null` = queda sin cobrar en Caja. */
-export function completarTurno(id: number, cobro: CobroElegido | null) {
-  return api<Turno>(`/api/admin/turnos/${id}/completar`, { metodo: "POST", cuerpo: { cobro } })
+/** Completa y registra los cobros (uno por medio de pago) en una sola operación. Vacío = queda sin cobrar en Caja. */
+export function completarTurno(id: number, cobros: CobroElegido[]) {
+  return api<Turno>(`/api/admin/turnos/${id}/completar`, { metodo: "POST", cuerpo: { cobros } })
 }
 
 /** Lo que falta cobrar de un turno: el precio menos lo que ya entró (la seña, por ejemplo). */
@@ -107,14 +107,14 @@ export function useAgenda(desde: string, hasta: string) {
   )
   const cambiarEstado = useCallback((id: number, estado: EstadoTurno) => aplicar(id, cambiarEstadoTurno(id, estado)), [aplicar])
   const completar = useCallback(
-    (id: number, cobro: CobroElegido | null) => aplicar(id, completarTurno(id, cobro)),
+    (id: number, cobros: CobroElegido[]) => aplicar(id, completarTurno(id, cobros)),
     [aplicar],
   )
 
   /** Cobrar lo que falta de un turno ya completado (por ejemplo, pagó después). */
   const cobrar = useCallback(
-    async (id: number, cobro: CobroElegido) => {
-      await registrarCobro({ ...cobro, concepto: "turno", turnoId: id })
+    async (id: number, cobros: CobroElegido[]) => {
+      for (const cobro of cobros) await registrarCobro({ ...cobro, concepto: "turno", turnoId: id })
       recargar()
     },
     [recargar],
