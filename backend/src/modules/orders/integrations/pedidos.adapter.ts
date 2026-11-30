@@ -44,13 +44,14 @@ export const inventarioDePedidos: InventarioDePedidos = {
 /** Mercado Pago: el módulo payments. La clienta vuelve a /pedido/pago de la web, con el token. */
 export const pasarelaDePedidos: PasarelaDePedidos = {
   conectada: () => pagos.mercadoPagoConectado(),
-  crearLink: ({ pedidoId, token, lineas }) => {
+  crearLink: ({ pedidoId, token, lineas, vence }) => {
     const vuelta = `${config.siteUrl}/pedido/pago?t=${token}`
     return pagos.crearLinkDePago({
       items: lineas.map((l) => ({ titulo: l.nombre, cantidad: l.cantidad, precioUnitario: l.precioUnitario })),
       referencia: referenciaDePedido(pedidoId),
       vuelta: { exito: vuelta, pendiente: vuelta, error: vuelta },
       ...(config.apiPublicUrl ? { notificacion: `${config.apiPublicUrl}/api/mercadopago/webhook` } : {}),
+      vence,
     })
   },
   consultarPago: (id) => pagos.consultarPago(id),

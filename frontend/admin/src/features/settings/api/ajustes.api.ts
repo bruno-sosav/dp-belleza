@@ -13,7 +13,7 @@ export type Configuracion = {
   direccion_negocio: string
   email_negocio: string
   intervalo_turnos_min: string
-  /** Hasta cuántas horas antes la clienta puede cancelar desde la web. */
+  /** Hasta cuántas horas antes la clienta puede avisar que cancela (lo muestra la web). */
   cancelacion_horas_minimas: string
   /** % de seña al reservar desde la web. "0" = sin seña. */
   sena_porcentaje: string

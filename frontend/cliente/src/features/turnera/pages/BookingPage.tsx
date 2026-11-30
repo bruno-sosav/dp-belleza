@@ -141,6 +141,7 @@ export default function BookingPage() {
         dni,
         payment: chosenPayment,
         contact: knownName ? null : contact,
+        notes: contact.notes,
       })
       // Con seña, a pagar a Mercado Pago. Al volver, la web cae en /reserva/pago.
       if (booking.sena) {
@@ -393,6 +394,22 @@ export default function BookingPage() {
                   ))}
                 </dl>
               </section>
+
+              <Field
+                label="Comentario para la profesional"
+                htmlFor="notes"
+                hint="Alergias, embarazo, lesiones o cualquier cosa que debamos saber."
+              >
+                <textarea
+                  id="notes"
+                  rows={3}
+                  maxLength={1000}
+                  placeholder="Contanos si hay algo a tener en cuenta..."
+                  value={contact.notes}
+                  onChange={(e) => setContact({ ...contact, notes: e.target.value })}
+                  className={`${inputClass} resize-none`}
+                />
+              </Field>
 
               {chosenPayment === "sena" && (
                 <div className="rounded border border-cream-dark bg-cream-dark/40 px-5 py-4 text-sm text-ink">

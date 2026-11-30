@@ -36,10 +36,13 @@ export class MySqlTurnoRepository implements TurnoRepository {
 
   async porTokenDeSena(token: string) {
     const [rows] = await ejecutor().query<RowDataPacket[]>(
-      `SELECT ${COLUMNAS_TURNO}, (t.sena_vence_at < NOW()) AS vencida FROM turnos t WHERE t.sena_token = ?`,
+      `SELECT ${COLUMNAS_TURNO}, (t.sena_vence_at < NOW()) AS vencida, TIMESTAMPDIFF(SECOND, NOW(), t.sena_vence_at) AS quedan
+         FROM turnos t WHERE t.sena_token = ?`,
       [token],
     )
-    return rows[0] ? { ...aTurno(rows[0]), senaVencida: Boolean(rows[0].vencida) } : null
+    const r = rows[0]
+    // Lo que falta según el reloj de MySQL: así no importa en qué zona horaria lea Node la fecha.
+    return r ? { ...aTurno(r), senaVencida: Boolean(r.vencida), senaVence: r.quedan === null ? null : new Date(Date.now() + Number(r.quedan) * 1000) } : null
   }
 
   async crear(d: NuevoTurno, tx: Transaccion) {

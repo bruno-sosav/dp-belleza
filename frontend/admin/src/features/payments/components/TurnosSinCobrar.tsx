@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { formatPrice } from "@dp/shared/lib/format"
 import FormCobro from "./FormCobro"
-import { registrarCobro } from "../api/caja.api"
+import { cobrarTurno } from "../api/caja.api"
 import type { SinCobrar } from "../api/caja.api"
 
 /** Turnos que se completaron ese día y todavía no se cobraron enteros. Cada uno con su botón "Cobrar". */
@@ -19,7 +19,7 @@ export default function TurnosSinCobrar({ turnos, onCambio }: { turnos: SinCobra
               detalle={`${t.cliente.nombre} · ${t.servicio} · precio ${formatPrice(t.precio)}${t.cobrado ? ` · ya pagó ${formatPrice(t.cobrado)}` : ""}`}
               variosMedios
               onGuardar={async (cobros) => {
-                for (const cobro of cobros) await registrarCobro({ ...cobro, concepto: "turno", turnoId: t.turnoId })
+                await cobrarTurno(t.turnoId, cobros)
                 setCobrando(null)
                 onCambio()
               }}

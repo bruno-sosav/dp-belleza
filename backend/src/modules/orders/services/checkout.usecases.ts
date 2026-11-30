@@ -71,13 +71,14 @@ export class CrearPedido {
   async ejecutar(entrada: EntradaCompra): Promise<PedidoCreado> {
     const items = agruparItems(entrada.items)
     const [conMercadoPago, porcentajeCumple] = await Promise.all([this.d.pasarela.conectada(), this.d.ajustes.descuentoCumple()])
+    // Antes de la transacción: el transportista puede tardar y no tiene que tener el stock bloqueado mientras.
+    const envio = await this.cotizarEnvio(entrada.entrega, items)
 
     return this.d.uow.ejecutar(async (tx) => {
       const clienteId = await this.d.clientes.buscarOCrear(entrada.cliente, tx)
       const lineas = await this.apartar(items, tx)
       const descuento = await this.descuentoDeCumple(clienteId, porcentajeCumple, totalDe(lineas), tx)
       const subtotal = redondear(totalDe(lineas) - descuento)
-      const envio = await this.cotizarEnvio(entrada.entrega, lineas, subtotal)
       const total = redondear(subtotal + (envio?.costo ?? 0))
       // La gift card queda bloqueada hasta el commit: no se puede gastar el mismo saldo en dos compras.
       const giftCard = entrada.giftCard ? await this.d.giftCards.reservar(entrada.giftCard, total, tx) : null
@@ -137,9 +138,14 @@ export class CrearPedido {
     })
   }
 
-  /** El envío se cotiza con el subtotal real (de la base): el de la web era solo para mostrar. null = retira. */
-  private async cotizarEnvio(entrega: EntradaCompra["entrega"], lineas: LineaConPrecio[], subtotal: number): Promise<CotizacionDeEnvio | null> {
+  /**
+   * El envío se cotiza con los precios de la base (los de la web eran solo para mostrar), sin el descuento
+   * de cumple: el mismo subtotal que vio en el carrito para saber si el envío es gratis. null = retira.
+   */
+  private async cotizarEnvio(entrega: EntradaCompra["entrega"], items: Linea[]): Promise<CotizacionDeEnvio | null> {
     if (entrega?.tipo !== "envio") return null
-    return this.d.envios.cotizar({ codigoPostal: entrega.codigoPostal, unidades: lineas.reduce((n, l) => n + l.cantidad, 0), subtotal })
+    const precios = await this.d.catalogo.vendibles(items.map((i) => i.productoId))
+    const subtotal = items.reduce((suma, i) => suma + (precios.get(i.productoId)?.precio ?? 0) * i.cantidad, 0)
+    return this.d.envios.cotizar({ codigoPostal: entrega.codigoPostal, unidades: items.reduce((n, i) => n + i.cantidad, 0), subtotal })
   }
 }

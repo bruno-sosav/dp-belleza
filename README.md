@@ -53,7 +53,8 @@ Qué prueba el E2E:
 
 | Archivo | Qué prueba |
 |---|---|
-| `turno.spec.ts` | reservar en la web (201) → verla en el panel → cancelarla desde Mi turno |
+| `turno.spec.ts` | reservar en la web con DNI (201) → verla en el panel con su DNI → encontrarla en Mi turno con el DNI |
+| `cobro.spec.ts` | cobrar en la Caja un turno con dos medios de pago (efectivo y débito) |
 | `login.spec.ts` | clave bien (200), clave mal (401), cerrar sesión, ruta sin sesión, token vencido (401 → vuelve al login) |
 | `responsive.spec.ts` | con pantalla de celular: ninguna página de la web ni del panel tiene scroll horizontal; captura de cada una |
 

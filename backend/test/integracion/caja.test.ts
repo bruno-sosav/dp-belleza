@@ -75,6 +75,19 @@ describe("caja", () => {
     expect(medios.sort()).toEqual(["debito", "efectivo"])
   })
 
+  it("varios cobros juntos de un turno: si uno falla (gift card inexistente), no queda ninguno", async () => {
+    const antes = (await caja()).cobros.length
+    const r = await api()
+      .post("/api/admin/cobros")
+      .set(auth)
+      .send([
+        { monto: 1000, medio: "efectivo", concepto: "turno", turnoId },
+        { monto: 1000, medio: "gift_card", giftCard: "NOEX-ISTE", concepto: "turno", turnoId },
+      ])
+    expect(r.status).toBeGreaterThanOrEqual(400)
+    expect((await caja()).cobros.length).toBe(antes)
+  })
+
   it("los totales del día suman por medio de pago", async () => {
     const antes = (await caja()).totales
     await api().post("/api/admin/cobros").set(auth).send({ monto: 2500, medio: "transferencia", concepto: "otro", descripcion: "TEST gift card" })

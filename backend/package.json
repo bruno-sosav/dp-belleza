@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.check.json",
     "test": "vitest run",
     "crear-admin": "tsx scripts/crear-admin.ts",
+    "migrar": "tsx scripts/migrar.ts",
     "test:integracion": "TEST_INTEGRACION=1 vitest run",
     "cobertura": "vitest run --coverage",
     "cobertura:integracion": "TEST_INTEGRACION=1 vitest run --coverage",

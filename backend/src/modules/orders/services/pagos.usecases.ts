@@ -2,7 +2,7 @@
 import { conflicto, noExiste } from "../../../core/negocio.error.js"
 import type { UnidadDeTrabajo } from "../../../core/transaccion.port.js"
 import type { CajaDePedidos, PasarelaDePedidos, PedidoRepository, PedidosQueries } from "../models/pedidos.ports.js"
-import { aPagar, referenciaDePedido, resultadoDelPago, sePuedePagar, type LineaConPrecio, type PagoDePedido, type Pedido } from "../models/pedido.model.js"
+import { aPagar, referenciaDePedido, resultadoDelPago, sePuedePagar, venceElPago, type LineaConPrecio, type PagoDePedido, type Pedido } from "../models/pedido.model.js"
 
 const NO_EXISTE = "No encontramos ese pedido."
 
@@ -44,7 +44,9 @@ export class PagarPedido {
     }
     // El mensaje de "no está configurado" de pagos es para la dueña; la clienta necesita otro.
     if (!(await this.pasarela.conectada())) throw conflicto("Por ahora no se puede pagar online. Escribinos por WhatsApp y coordinamos el pago.")
-    return this.pasarela.crearLink({ pedidoId: pedido.id, token, lineas: lineasAPagar(pedido) })
+    const vence = venceElPago(pedido.creadoEn)
+    if (vence.getTime() <= Date.now()) throw conflicto("Se venció el tiempo para pagar este pedido. Escribinos por WhatsApp.")
+    return this.pasarela.crearLink({ pedidoId: pedido.id, token, lineas: lineasAPagar(pedido), vence })
   }
 
   /** Lo llaman el aviso de Mercado Pago y la vuelta de la clienta: puede llegar dos veces o tarde. */

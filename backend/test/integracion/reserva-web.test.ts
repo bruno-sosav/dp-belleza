@@ -86,9 +86,13 @@ describe("reserva web", () => {
     await cancelar(primera.body.id)
 
     expect((await api().post("/api/turnos/clienta").send({ dni })).body).toEqual({ nombre: "Test" })
-    const segunda = await api().post("/api/turnos").send({ servicioId: servicio.id, fecha: dia, hora: horas[3], dni, pago: "efectivo" })
+    const segunda = await api().post("/api/turnos").send({ servicioId: servicio.id, fecha: dia, hora: horas[3], dni, pago: "efectivo", notas: "Alergia al látex" })
     expect(segunda.status, JSON.stringify(segunda.body)).toBe(201)
     expect(segunda.body.sena).toBeUndefined()
+    // El comentario para la profesional queda en el turno, no en las notas internas de la ficha.
+    expect((await api().get(`/api/admin/turnos/${segunda.body.id}`).set(auth)).body.notas).toBe("Alergia al látex")
+    const [ficha] = await pool.query<RowDataPacket[]>("SELECT notas FROM clientes WHERE dni = ?", [dni])
+    expect(ficha[0].notas).toBeNull()
     // Libera el horario para el test del teléfono.
     await cancelar(segunda.body.id)
   })

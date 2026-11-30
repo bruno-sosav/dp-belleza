@@ -4,11 +4,11 @@ import IntervaloTurnos from "../components/IntervaloTurnos"
 import CancelacionWeb from "../components/CancelacionWeb"
 import AnticipacionReserva from "../components/AnticipacionReserva"
 
-/** Turnos → Reglas: cómo se reserva y se cancela desde la web. */
+/** Turnos → Reglas: cómo se reserva desde la web y hasta cuándo se puede cancelar. */
 export default function BookingRulesPage() {
   return (
     <div>
-      <PageHeader title="Turnos" description="Cómo reservan y cancelan las clientas desde la web." withPeriod={false} action={<TurnosTabs />} />
+      <PageHeader title="Turnos" description="Cómo reservan las clientas desde la web y hasta cuándo pueden cancelar." withPeriod={false} action={<TurnosTabs />} />
       <div className="space-y-6">
         <AnticipacionReserva />
         <IntervaloTurnos />

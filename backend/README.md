@@ -110,21 +110,12 @@ cp backend/.env.example backend/.env.local    # completar JWT_SECRET
 # crea la base, el usuario de la API (dp_app) y el de migraciones (dp_dev).
 mysql -u root -p < database/setup.sql
 
-mysql -u dp_dev -p dp_belleza < database/migrations/V1_scriptInicial.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V2_servicios_campos_del_front.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V3_servicios_categoria_libre.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V4_configuracion_contacto.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V5_tipos_recordatorio.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V6_recordatorios_posteriores_cumple_mercadopago.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V7_cancelacion_desde_la_web.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V8_codigo_area_y_cuenta.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V9_sena_mercadopago.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V10_reglas_de_reserva.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V11_caja.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V12_pago_de_pedidos.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V13_envios.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V14_gift_cards.sql
-mysql -u dp_dev -p dp_belleza < database/migrations/V15_descuento_cumple.sql
+# Migraciones: corre las que falten y las anota en la tabla `migraciones`.
+# Con el usuario de migraciones (dp_dev), que puede crear y alterar tablas.
+MIGRACIONES_USER=dp_dev MIGRACIONES_PASSWORD=dp_dev_local npm run migrar -w @dp/backend
+# Si tu base ya tenía las migraciones aplicadas a mano, anotalas una sola vez sin correrlas:
+#   … npm run migrar -w @dp/backend -- --ya-aplicadas-hasta 17
+
 mysql -u dp_dev -p dp_belleza < database/seeds/seed_01_servicios.sql
 mysql -u dp_dev -p dp_belleza < database/seeds/seed_02_horarios.sql
 mysql -u dp_dev -p dp_belleza < database/seeds/ecommerce-datos-ejemplo.sql
@@ -132,6 +123,8 @@ mysql -u dp_dev -p dp_belleza < database/seeds/seed_03_turnos_demo.sql       # h
 mysql -u dp_dev -p dp_belleza < database/seeds/seed_04_turnos_proximos.sql   # agenda de hoy en adelante
 mysql -u dp_dev -p dp_belleza < database/seeds/seed_05_pedidos_demo.sql       # historial de la tienda (para las estadísticas)
 mysql -u dp_dev -p dp_belleza < database/seeds/seed_06_envios_prueba.sql      # envíos en modo prueba
+mysql -u dp_dev -p dp_belleza < database/seeds/seed_07_productos_dppuntobelleza.sql  # productos reales de la dueña
+mysql -u dp_dev -p dp_belleza < database/seeds/seed_08_servicios_dppuntobelleza.sql  # servicios reales de la dueña
 
 # Usuario para el panel
 npm run crear-admin -w @dp/backend -- "Nombre" email@ejemplo.com "clave-segura"
@@ -148,6 +141,7 @@ convención en todo el repo.
 | `npm run dev` | Levanta la API y se reinicia sola al guardar |
 | `npm run build` / `npm start` | Compila a `dist/` y corre la versión compilada |
 | `npm run typecheck` | Chequea tipos (src, scripts y tests) |
+| `npm run migrar` | Corre las migraciones que falten (ver arriba) |
 | `npm test` | Tests unitarios (sin base de datos) |
 | `npm run test:integracion` | Tests contra la base de desarrollo, por HTTP |
 

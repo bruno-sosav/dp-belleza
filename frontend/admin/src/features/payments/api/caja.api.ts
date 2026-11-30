@@ -2,7 +2,7 @@
 import { useCallback } from "react"
 import { api } from "../../../shared/lib/api"
 import { useApi } from "../../../shared/lib/useApi"
-import type { MedioPago } from "../lib/medios"
+import type { CobroElegido, MedioPago } from "../lib/medios"
 
 export type Cobro = {
   id: number
@@ -45,6 +45,11 @@ export type NuevoCobro =
 
 export function registrarCobro(cobro: NuevoCobro) {
   return api<{ id: number }>("/api/admin/cobros", { metodo: "POST", cuerpo: cobro })
+}
+
+/** Lo que pagó por un turno, una parte con cada medio: se guardan todos o ninguno. */
+export function cobrarTurno(turnoId: number, cobros: CobroElegido[]) {
+  return api<{ ids: number[] }>("/api/admin/cobros", { metodo: "POST", cuerpo: cobros.map((c) => ({ ...c, concepto: "turno", turnoId })) })
 }
 
 export function borrarCobro(id: number) {

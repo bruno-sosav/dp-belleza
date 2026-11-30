@@ -21,13 +21,14 @@ export const reservaWeb = z.object({
   dni: dni.optional(),
   /** Sin pago: seña si el local la pide (como antes de elegir). */
   pago: z.enum(["efectivo", "sena"]).optional(),
+  /** El comentario para la profesional (alergias, embarazo…): va al turno. */
+  notas: z.string().trim().max(1000).optional(),
   /** Puede faltar si el DNI ya es de una clienta. */
   contacto: z.object({
     // Mismo mínimo que pide la web antes de mandar.
     nombreCompleto: z.string().trim().min(3).max(200),
     telefono: z.string().trim().min(6).max(30),
     email: z.email().max(150).optional(),
-    notas: z.string().trim().max(1000).optional(),
     cumple: cumple.optional(),
   }).optional(),
 })

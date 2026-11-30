@@ -56,6 +56,15 @@ export class MySqlPedidoRepository implements PedidoRepository {
     }
   }
 
+  async sinPagarDesde(minutos: number) {
+    const [rows] = await ejecutor().query<RowDataPacket[]>(
+      `SELECT id FROM pedidos
+        WHERE estado = 'pendiente' AND pago_estado = 'pendiente' AND created_at < NOW() - INTERVAL ? MINUTE`,
+      [minutos],
+    )
+    return rows.map((r) => r.id as number)
+  }
+
   async idPorToken(token: string) {
     const [rows] = await ejecutor().query<RowDataPacket[]>("SELECT id FROM pedidos WHERE pago_token = ?", [token])
     return (rows[0]?.id as number | undefined) ?? null

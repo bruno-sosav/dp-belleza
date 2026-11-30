@@ -2,7 +2,7 @@
 import { conflicto, noEncontrado } from "../../../core/negocio.error.js"
 import type { UnidadDeTrabajo } from "../../../core/transaccion.port.js"
 import type { EnviosDePedidos, GiftCardsDePedidos, InventarioDePedidos, PedidoRepository, PedidosQueries } from "../models/pedidos.ports.js"
-import { puedeCambiarEstado, type EstadoPedido, type FiltrosPedidos, type Pedido } from "../models/pedido.model.js"
+import { PAGO_PEDIDO_MINUTOS, puedeCambiarEstado, type EstadoPedido, type FiltrosPedidos, type Pedido } from "../models/pedido.model.js"
 
 export class ListarPedidos {
   constructor(private queries: PedidosQueries) {}
@@ -36,10 +36,12 @@ export class CambiarEstadoPedido {
     private uow: UnidadDeTrabajo,
   ) {}
 
-  async ejecutar(id: number, nuevo: EstadoPedido): Promise<Pedido> {
+  /** `siSigue`: solo si todavía está en ese estado (si no, no hace nada). Lo usa el vencimiento: el pago pudo llegar recién. */
+  async ejecutar(id: number, nuevo: EstadoPedido, { siSigue }: { siSigue?: EstadoPedido } = {}): Promise<Pedido> {
     await this.uow.ejecutar(async (tx) => {
       const actual = await this.pedidos.estadoParaCambiar(id, tx)
       if (!actual) throw noEncontrado("Pedido")
+      if (siSigue && actual !== siSigue) return
       if (!puedeCambiarEstado(actual, nuevo)) throw conflicto(`No se puede pasar un pedido de "${actual}" a "${nuevo}"`)
       await this.pedidos.cambiarEstado(id, nuevo, tx)
       if (nuevo === "cancelado") {
@@ -51,6 +53,20 @@ export class CambiarEstadoPedido {
       if (nuevo === "entregado") await this.envios.marcarEntregado(id, tx)
     })
     return this.verPedido.ejecutar(id)
+  }
+}
+
+/** Cancela los pedidos que no se pagaron a tiempo: vuelven el stock y la gift card. Corre cada minuto (index.ts). */
+export class VencerPedidosSinPagar {
+  constructor(
+    private pedidos: PedidoRepository,
+    private cambiarEstado: CambiarEstadoPedido,
+  ) {}
+
+  async ejecutar(): Promise<number> {
+    const ids = await this.pedidos.sinPagarDesde(PAGO_PEDIDO_MINUTOS)
+    for (const id of ids) await this.cambiarEstado.ejecutar(id, "cancelado", { siSigue: "pendiente" })
+    return ids.length
   }
 }
 

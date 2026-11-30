@@ -12,7 +12,7 @@ export const aAjustesPublicos = (p: Awaited<ReturnType<VerAjustesPublicos["ejecu
   telefono: p.telefono,
   direccion: p.direccion,
   email: p.email,
-  /** Hasta cuántas horas antes puede cancelar sola desde la web. */
+  /** Hasta cuántas horas antes la clienta puede avisar que cancela (lo muestra la web). */
   cancelacionHoras: p.cancelacionHoras,
   /** Con cuántas horas de anticipación como mínimo, y hasta cuántos días para adelante, se reserva. */
   reservaMinHoras: p.reservaMinHoras,

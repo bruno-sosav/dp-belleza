@@ -4,7 +4,7 @@ import type { Reloj } from "../../../core/reloj.port.js"
 import type { AnotarCobro, BorrarCobro, VerCaja } from "../services/caja.usecases.js"
 import type { ConfigurarMercadoPago, RecibirAvisoDePago } from "../services/mercadoPago.usecases.js"
 import { aDiaDeCaja, aEstadoDePago, aEstadoMercadoPago, aRespuestaDelAviso } from "../schemas/pagos.dto.js"
-import { consultaEstadoPago, credenciales, diaDeCaja, idParam, nuevoCobro } from "../schemas/pagos.schema.js"
+import { consultaEstadoPago, credenciales, diaDeCaja, idParam, nuevosCobros } from "../schemas/pagos.schema.js"
 
 export type CasosDeUsoPagos = {
   verCaja: VerCaja
@@ -26,7 +26,9 @@ export class PagosController {
     res.json(aDiaDeCaja(await this.casos.verCaja.ejecutar(fecha)))
   }
   anotar = async (req: Request, res: Response) => {
-    res.status(201).json({ id: await this.casos.anotarCobro.ejecutar(nuevoCobro.parse(req.body)) })
+    const datos = nuevosCobros.parse(req.body)
+    if (Array.isArray(datos)) res.status(201).json({ ids: await this.casos.anotarCobro.varios(datos) })
+    else res.status(201).json({ id: await this.casos.anotarCobro.ejecutar(datos) })
   }
   borrar = async (req: Request, res: Response) => {
     await this.casos.borrarCobro.ejecutar(idParam.parse(req.params.id))

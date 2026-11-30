@@ -86,22 +86,6 @@ export default function BookingForm({ value, onChange }: Props) {
           </select>
         </div>
       </Field>
-
-      <Field
-        label="Comentario para la profesional"
-        htmlFor="notes"
-        className="sm:col-span-2"
-        hint="Alergias, embarazo, lesiones o cualquier cosa que debamos saber."
-      >
-        <textarea
-          id="notes"
-          rows={3}
-          placeholder="Contanos si hay algo a tener en cuenta..."
-          value={value.notes}
-          onChange={(e) => update("notes", e.target.value)}
-          className={`${inputClass} resize-none`}
-        />
-      </Field>
     </div>
   )
 }

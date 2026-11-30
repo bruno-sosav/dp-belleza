@@ -15,14 +15,14 @@ const opciones = [
   { horas: 48, label: "Hasta 2 días antes" },
 ]
 
-/** Hasta cuándo la clienta puede cancelar sola en "Mi turno"; después, WhatsApp. */
+/** Hasta cuándo la clienta puede avisar que cancela: la web se lo dice al reservar y en "Mi turno". */
 export default function CancelacionWeb() {
   const config = useConfiguracion()
 
   return (
     <Panel
-      title="Cancelaciones desde la web"
-      description="La clienta puede cancelar su turno en la web con el código y su teléfono. Pasado este límite, la web le pide que te escriba por WhatsApp."
+      title="Cancelaciones"
+      description="La clienta cancela escribiéndote por WhatsApp y vos cancelás el turno desde la agenda. La web le dice hasta cuándo puede avisar."
     >
       {config.error ? (
         <ErrorCarga mensaje={config.error} onReintentar={config.recargar} alto="h-24" />
@@ -59,7 +59,7 @@ function Selector({ inicial }: { inicial: number }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div>
-        <label htmlFor="cancelacion" className={`${labelClass} text-base`}>Puede cancelar sola</label>
+        <label htmlFor="cancelacion" className={`${labelClass} text-base`}>Puede avisar que cancela</label>
         <select
           id="cancelacion"
           value={horas}

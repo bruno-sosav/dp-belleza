@@ -41,7 +41,8 @@ test.describe.serial("Cobro con dos medios de pago", () => {
 
     const cobros: string[] = []
     page.on("request", (r) => {
-      if (r.url().endsWith("/api/admin/cobros") && r.method() === "POST") cobros.push(r.postDataJSON().medio)
+      // Los dos pagos van juntos en un solo pedido: se guardan todos o ninguno.
+      if (r.url().endsWith("/api/admin/cobros") && r.method() === "POST") cobros.push(...(r.postDataJSON() as { medio: string }[]).map((c) => c.medio))
     })
     await page.getByRole("button", { name: "Guardar cobro" }).click()
     // Ya no queda nada por cobrar y en "Lo que entró" el turno es una tarjeta con sus dos pagos.

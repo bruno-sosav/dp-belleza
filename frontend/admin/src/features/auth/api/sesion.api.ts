@@ -1,14 +1,13 @@
 /** POST /api/auth/login. No usa api.ts porque es el único pedido sin token. */
 import { guardarSesion } from "../../../shared/lib/sesion"
 import type { Usuario } from "../../../shared/lib/sesion"
-
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
+import { API_URL } from "../../../shared/lib/api"
 
 /** Devuelve el usuario o lanza con el mensaje del servidor, para mostrarlo tal cual. */
 export async function iniciarSesion(email: string, password: string): Promise<Usuario> {
   let respuesta: Response
   try {
-    respuesta = await fetch(`${BASE}/api/auth/login`, {
+    respuesta = await fetch(`${API_URL}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),

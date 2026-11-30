@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { ErrorDeNegocio } from "../../src/core/negocio.error.js"
 import type { Transaccion, UnidadDeTrabajo } from "../../src/core/transaccion.port.js"
 import { CrearPedido } from "../../src/modules/orders/services/checkout.usecases.js"
-import { CambiarEstadoPedido, VerPedido } from "../../src/modules/orders/services/pedidos.usecases.js"
+import { CambiarEstadoPedido, VencerPedidosSinPagar, VerPedido } from "../../src/modules/orders/services/pedidos.usecases.js"
 import { PagarPedido } from "../../src/modules/orders/services/pagos.usecases.js"
 import type {
   AjustesDePedidos,
@@ -115,12 +115,17 @@ const giftCards: GiftCardsDePedidos = {
 }
 
 class PedidosEnMemoria implements PedidoRepository, PedidosQueries {
-  guardados = new Map<number, NuevoPedido & { estado: EstadoPedido; pagoEstado: PagoEstado; pagoId?: number }>()
+  guardados = new Map<number, NuevoPedido & { estado: EstadoPedido; pagoEstado: PagoEstado; pagoId?: number; creadoEn: string }>()
   async crear(p: NuevoPedido) {
     const id = this.guardados.size + 1
     const cubierto = !!p.giftCard && p.giftCard.monto >= p.total
-    this.guardados.set(id, { ...p, estado: cubierto ? "confirmado" : "pendiente", pagoEstado: cubierto ? "pagado" : p.pago ? "pendiente" : null })
+    const creadoEn = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 19).replace("T", " ")
+    this.guardados.set(id, { ...p, estado: cubierto ? "confirmado" : "pendiente", pagoEstado: cubierto ? "pagado" : p.pago ? "pendiente" : null, creadoEn })
     return id
+  }
+  /** Sin mirar la hora: los tests deciden cuáles "vencieron". */
+  async sinPagarDesde() {
+    return [...this.guardados].filter(([, p]) => p.pagoEstado === "pendiente").map(([id]) => id)
   }
   async paraPagar(id: number) {
     const p = this.guardados.get(id)
@@ -162,7 +167,7 @@ class PedidosEnMemoria implements PedidoRepository, PedidosQueries {
       total: p.total,
       notas: p.notas,
       cliente,
-      creadoEn: "",
+      creadoEn: p.creadoEn,
       actualizadoEn: "",
       items: p.lineas,
       entrega: envio ? ("envio" as const) : ("retiro" as const),
@@ -323,6 +328,27 @@ describe("pago con Mercado Pago", () => {
     const err = await pagar().link(p.pagoToken!).catch((e) => e)
     expect(err.tipo).toBe("conflicto")
     expect(err.message).toContain("WhatsApp")
+  })
+
+  it("pasados los 30 minutos sin pagar, el pedido se cancela solo y el stock vuelve; uno ya pagado no se toca", async () => {
+    conectado = true
+    const sinPagar = await compra([{ productoId: 2, cantidad: 1 }])
+    const pagado = await compra([{ productoId: 1, cantidad: 1 }])
+    await pagar().aplicar(pagado.id, aprobado(pagado.id, 18900))
+    // El pagado sigue "pendiente" de pago en la búsqueda (el pago llegó recién): el vencimiento lo revisa de nuevo.
+    repo.guardados.get(pagado.id)!.pagoEstado = "pendiente"
+    const vencer = new VencerPedidosSinPagar(repo, new CambiarEstadoPedido(repo, inventario, envios, giftCards, new VerPedido(repo), uow))
+    await vencer.ejecutar()
+    expect(repo.guardados.get(sinPagar.id)?.estado).toBe("cancelado")
+    expect(stock.get(2)).toBe(1)
+    expect(repo.guardados.get(pagado.id)?.estado).toBe("confirmado")
+  })
+
+  it("el link de pago vence a los 30 minutos de creado el pedido", async () => {
+    conectado = true
+    const p = await compra([{ productoId: 1, cantidad: 1 }])
+    repo.guardados.get(p.id)!.creadoEn = "2020-01-01 10:00:00"
+    expect(await tipoDeError(pagar().link(p.pagoToken!))).toBe("conflicto")
   })
 
   it("un pedido cancelado ya no se puede pagar; un token desconocido no existe", async () => {

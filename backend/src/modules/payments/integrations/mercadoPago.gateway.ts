@@ -61,6 +61,7 @@ export class MercadoPagoApi implements PasarelaDePago {
             }
           : {}),
         ...(d.notificacion ? { notification_url: d.notificacion } : {}),
+        ...(d.vence ? { expires: true, expiration_date_to: d.vence.toISOString() } : {}),
       }),
     })
     return cuenta.modo === "prueba" ? pref.sandbox_init_point : pref.init_point

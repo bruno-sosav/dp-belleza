@@ -35,7 +35,8 @@ export type CambiosTurno = Partial<{
 export interface TurnoRepository {
   /** `bloquear`: que nadie más lo cambie hasta que termine la transacción. */
   porId(id: number, tx?: Transaccion, opciones?: { bloquear?: boolean }): Promise<Turno | null>
-  porTokenDeSena(token: string): Promise<(Turno & { senaVencida: boolean }) | null>
+  /** `senaVence`: hasta cuándo se puede pagar la seña (null sin seña). */
+  porTokenDeSena(token: string): Promise<(Turno & { senaVencida: boolean; senaVence: Date | null }) | null>
   crear(datos: NuevoTurno, tx: Transaccion): Promise<number>
   actualizar(id: number, cambios: CambiosTurno, tx?: Transaccion): Promise<void>
   /** Turnos pedidos (a futuro) de una clienta: para el tope de la web. */
@@ -99,7 +100,7 @@ export interface ServiciosDeTurnos {
 export interface PasarelaDeSenas {
   /** Si está conectada (sin pasarela no se cobra seña). */
   conectada(): Promise<boolean>
-  crearLink(datos: { turnoId: number; servicio: string; fecha: string; hora: string; monto: number; token: string }): Promise<string>
+  crearLink(datos: { turnoId: number; servicio: string; fecha: string; hora: string; monto: number; token: string; vence: Date }): Promise<string>
   consultarPago(id: string): Promise<PagoDeSena>
 }
 

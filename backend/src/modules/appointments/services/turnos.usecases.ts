@@ -158,7 +158,8 @@ export class ReservarTurno {
     // Si falla, el turno no puede quedar tomado sin forma de pagar.
     const monto = montoSena(hecho.servicio.precio, sena.porcentaje)
     try {
-      const link = await d.pasarela.crearLink({ turnoId: hecho.id, servicio: hecho.servicio.nombre, fecha: e.fecha, hora: hecho.horaInicio, monto, token: sena.token })
+      const vence = new Date(Date.now() + SENA_MINUTOS * 60_000)
+      const link = await d.pasarela.crearLink({ turnoId: hecho.id, servicio: hecho.servicio.nombre, fecha: e.fecha, hora: hecho.horaInicio, monto, token: sena.token, vence })
       return { ...reserva, sena: { monto, porcentaje: sena.porcentaje, link, token: sena.token, venceEnMinutos: SENA_MINUTOS } }
     } catch (err) {
       await d.turnos.actualizar(hecho.id, { estado: "cancelado", canceladoPor: "sistema", senaEstado: "vencida" })
@@ -382,11 +383,11 @@ export class GestionarSenas {
   async nuevoLink(token: string): Promise<string> {
     const t = await this.d.turnos.porTokenDeSena(token)
     if (!t) throw noExiste("No encontramos ese pago.")
-    if (t.sena?.estado !== "pendiente" || t.estado !== "reservado" || t.senaVencida) {
+    if (t.sena?.estado !== "pendiente" || t.estado !== "reservado" || t.senaVencida || !t.senaVence) {
       throw conflicto("Esta seña ya no se puede pagar. Si querés el turno, reservalo de nuevo.")
     }
     const s = await this.d.servicios.reservable(t.servicioId, { incluirPausados: true })
-    return this.d.pasarela.crearLink({ turnoId: t.id, servicio: s.nombre, fecha: t.fecha, hora: t.horaInicio, monto: t.sena.monto, token: t.sena.token })
+    return this.d.pasarela.crearLink({ turnoId: t.id, servicio: s.nombre, fecha: t.fecha, hora: t.horaInicio, monto: t.sena.monto, token: t.sena.token, vence: t.senaVence })
   }
 
   /** El % que se cobra de verdad: 0 si la pasarela no está conectada (la web lo muestra). */

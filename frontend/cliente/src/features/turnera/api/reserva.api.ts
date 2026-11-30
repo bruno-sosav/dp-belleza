@@ -36,6 +36,8 @@ export type BookingRequest = {
   payment: PaymentChoice
   /** null: el DNI ya es de una clienta y el backend usa su ficha. */
   contact: BookingContact | null
+  /** Comentario para la profesional: va al turno. */
+  notes: string
 }
 
 /** "30.111.222" → "30111222". */
@@ -86,7 +88,7 @@ export function contactProblem(contact: BookingContact): string | null {
   return null
 }
 
-export function createBooking({ serviceId, date, time, dni, payment, contact }: BookingRequest) {
+export function createBooking({ serviceId, date, time, dni, payment, contact, notes }: BookingRequest) {
   return api<CreatedBooking>("/api/turnos", {
     method: "POST",
     body: {
@@ -95,6 +97,7 @@ export function createBooking({ serviceId, date, time, dni, payment, contact }: 
       hora: time,
       dni: cleanDni(dni),
       pago: payment,
+      ...(notes.trim() ? { notas: notes.trim() } : {}),
       ...(contact ? { contacto: toContacto(contact) } : {}),
     },
   })
@@ -102,13 +105,11 @@ export function createBooking({ serviceId, date, time, dni, payment, contact }: 
 
 function toContacto(contact: BookingContact) {
   const email = contact.email.trim()
-  const notes = contact.notes.trim()
   return {
     nombreCompleto: contact.fullName.trim(),
     telefono: contact.phone.trim(),
     // Opcionales: vacíos no se mandan (el backend rechaza un email "").
     ...(email ? { email } : {}),
-    ...(notes ? { notas: notes } : {}),
     ...(contact.birthDay && contact.birthMonth
       ? { cumple: { dia: Number(contact.birthDay), mes: Number(contact.birthMonth) } }
       : {}),

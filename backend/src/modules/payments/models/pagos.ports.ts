@@ -58,6 +58,8 @@ export interface PasarelaDePago {
       referencia: string
       vuelta?: { exito: string; pendiente: string; error: string }
       notificacion?: string
+      /** Después de esto Mercado Pago no deja pagar (el turno o el pedido ya se liberó). */
+      vence?: Date
     },
   ): Promise<string>
   /** El pago traducido y, aparte, lo que mandó la pasarela tal cual (para guardarlo). */

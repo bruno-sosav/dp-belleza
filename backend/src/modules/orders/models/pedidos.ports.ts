@@ -27,6 +27,8 @@ export interface PedidoRepository {
   paraPagar(id: number, tx?: Transaccion): Promise<PedidoParaPagar | null>
   /** El id del pedido de ese link de pago, o null si no existe. */
   idPorToken(token: string): Promise<number | null>
+  /** Pedidos que esperan el pago de Mercado Pago desde hace más de `minutos`. */
+  sinPagarDesde(minutos: number): Promise<number[]>
   marcarPagado(id: number, pagoId: number, estado: EstadoPedido, tx: Transaccion): Promise<void>
   /** Si la clienta ya tuvo el descuento de cumpleaños ese año (en un pedido no cancelado). */
   usoDescuentoCumple(clienteId: number, anio: number, tx: Transaccion): Promise<boolean>
@@ -58,13 +60,13 @@ export interface AjustesDePedidos {
 
 /** Precios: el módulo catalog. Solo los productos activos se pueden vender. */
 export interface CatalogoDePedidos {
-  vendibles(ids: number[], tx: Transaccion): Promise<Map<number, { nombre: string; precio: number }>>
+  vendibles(ids: number[], tx?: Transaccion): Promise<Map<number, { nombre: string; precio: number }>>
 }
 
 /** Mercado Pago: el módulo payments. */
 export interface PasarelaDePedidos {
   conectada(): Promise<boolean>
-  crearLink(d: { pedidoId: number; token: string; lineas: LineaConPrecio[] }): Promise<string>
+  crearLink(d: { pedidoId: number; token: string; lineas: LineaConPrecio[]; vence: Date }): Promise<string>
   consultarPago(id: string): Promise<PagoDePedido>
 }
 

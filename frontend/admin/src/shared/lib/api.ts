@@ -1,7 +1,8 @@
 /** Cliente HTTP del panel: agrega el token y convierte los errores { error, detalle? } en ApiError. */
 import { leerToken, cerrarSesion } from "./sesion"
 
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
+/** Dirección de la API (VITE_API_URL al compilar). */
+export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
 
 export class ApiError extends Error {
   status: number
@@ -25,7 +26,7 @@ type Opciones = {
 export async function api<T>(ruta: string, opciones: Opciones = {}): Promise<T> {
   const { metodo = "GET", cuerpo, query } = opciones
 
-  const url = new URL(`${BASE}${ruta}`)
+  const url = new URL(`${API_URL}${ruta}`)
   for (const [clave, valor] of Object.entries(query ?? {})) {
     if (valor !== undefined) url.searchParams.set(clave, String(valor))
   }

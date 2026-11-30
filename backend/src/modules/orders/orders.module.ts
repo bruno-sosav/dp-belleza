@@ -6,7 +6,7 @@
 import { unidadDeTrabajoMySql } from "../../core/database/unidadDeTrabajo.database.js"
 import { relojDelSistema } from "../../core/reloj.port.js"
 import { CrearPedido } from "./services/checkout.usecases.js"
-import { CambiarEstadoPedido, EnvioDelPedido, ListarPedidos, VerPedido } from "./services/pedidos.usecases.js"
+import { CambiarEstadoPedido, EnvioDelPedido, ListarPedidos, VencerPedidosSinPagar, VerPedido } from "./services/pedidos.usecases.js"
 import { PagarPedido } from "./services/pagos.usecases.js"
 import type { PagoDePedido } from "./models/pedido.model.js"
 import { MySqlPedidoRepository } from "./repositories/pedido.repository.js"
@@ -51,10 +51,12 @@ const checkout = new CheckoutController(
 
 // El aviso de Mercado Pago de un pago "pedido-<id>" llega a pagos, que se lo pasa a orders.
 pagos.conectarPedidos({ aplicarPago: (pedidoId, pago) => pagar.aplicar(pedidoId, pago) })
+const cambiarEstado = new CambiarEstadoPedido(repo, inventarioDePedidos, enviosDePedidos, giftCardsDePedidos, verPedido, unidadDeTrabajoMySql)
+const vencer = new VencerPedidosSinPagar(repo, cambiarEstado)
 const panel = new PedidosController({
   listar: new ListarPedidos(queries),
   ver: verPedido,
-  cambiarEstado: new CambiarEstadoPedido(repo, inventarioDePedidos, enviosDePedidos, giftCardsDePedidos, verPedido, unidadDeTrabajoMySql),
+  cambiarEstado,
   envio: new EnvioDelPedido(enviosDePedidos, verPedido),
 })
 
@@ -64,6 +66,9 @@ export const pedidos = {
   rutasWeb: rutasWebCheckout(checkout),
   /** Pedidos del panel: se monta bajo /api/admin, después de requiereLogin. */
   rutasPanel: rutasPanelPedidos(panel),
+
+  /** Cancela los pedidos sin pagar a tiempo (index.ts, cada minuto). */
+  vencerSinPagar: () => vencer.ejecutar(),
 
   /** Un pago aprobado de un pedido (lo usa el aviso de Mercado Pago; también los tests). */
   aplicarPago: (pedidoId: number, pago: PagoDePedido) => pagar.aplicar(pedidoId, pago),

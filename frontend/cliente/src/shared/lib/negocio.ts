@@ -3,8 +3,7 @@ import { useEffect, useState } from "react"
 import { formatTelefono } from "@dp/shared/lib/format"
 import { describeOpeningHours } from "../../features/turnera/api/disponibilidad.api"
 import type { OpeningHours } from "../../features/turnera/api/disponibilidad.api"
-
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
+import { API_URL } from "./api"
 
 /** Instagram del local (fijo: no se carga desde el panel). */
 export const INSTAGRAM = { url: "https://www.instagram.com/dppuntobelleza", usuario: "@dppuntobelleza" }
@@ -39,8 +38,8 @@ let pedido: Promise<Negocio> | null = null
 
 async function cargar(): Promise<Negocio> {
   const [config, horarios] = await Promise.all([
-    fetch(`${BASE}/api/configuracion`).then((r) => (r.ok ? r.json() : null)),
-    fetch(`${BASE}/api/turnos/horarios`).then((r) => (r.ok ? (r.json() as Promise<OpeningHours[]>) : null)),
+    fetch(`${API_URL}/api/configuracion`).then((r) => (r.ok ? r.json() : null)),
+    fetch(`${API_URL}/api/turnos/horarios`).then((r) => (r.ok ? (r.json() as Promise<OpeningHours[]>) : null)),
   ])
   return {
     nombre: config?.nombre || "dppuntobelleza",

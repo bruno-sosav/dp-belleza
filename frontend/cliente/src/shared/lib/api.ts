@@ -1,6 +1,7 @@
 /** Cliente HTTP de la web pública (rutas sin login). Los errores { error, detalle? } pasan a ApiError. */
 
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
+/** Dirección de la API (VITE_API_URL al compilar). */
+export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
 
 export class ApiError extends Error {
   status: number
@@ -22,7 +23,7 @@ type Options = {
 }
 
 export async function api<T>(path: string, { method = "GET", body, query }: Options = {}): Promise<T> {
-  const url = new URL(`${BASE}${path}`)
+  const url = new URL(`${API_URL}${path}`)
   for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, String(value))
 
   let response: Response

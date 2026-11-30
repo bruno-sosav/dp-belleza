@@ -41,6 +41,8 @@ export class VerCaja {
 }
 
 /** Un cobro que anota la dueña. Con turno, la clienta sale del turno. */
+type CobroManual = { monto: number; medio: MedioPago; concepto: ConceptoCobro; turnoId?: number; descripcion?: string; giftCard?: string }
+
 export class AnotarCobro {
   constructor(
     private cobros: CobroRepository,
@@ -49,19 +51,30 @@ export class AnotarCobro {
     private unidad: UnidadDeTrabajo,
   ) {}
 
-  async ejecutar(d: { monto: number; medio: MedioPago; concepto: ConceptoCobro; turnoId?: number; descripcion?: string; giftCard?: string }): Promise<number | null> {
+  ejecutar(d: CobroManual): Promise<number | null> {
+    return this.unidad.ejecutar((tx) => this.anotar(d, tx))
+  }
+
+  /** Todos o ninguno: si uno falla (una gift card sin saldo), no queda ninguno anotado. */
+  varios(lista: CobroManual[]): Promise<(number | null)[]> {
+    return this.unidad.ejecutar(async (tx) => {
+      const ids: (number | null)[] = []
+      for (const d of lista) ids.push(await this.anotar(d, tx))
+      return ids
+    })
+  }
+
+  private async anotar(d: CobroManual, tx: Transaccion): Promise<number | null> {
     const problema = problemaDeCobroManual(d)
     if (problema) throw invalido(problema)
     const { giftCard: _codigo, ...cobro } = d
-    return this.unidad.ejecutar(async (tx) => {
-      let clienteId: number | null = null
-      if (d.turnoId) {
-        clienteId = await turnosConectados(this.turnos).clienteDelTurno(d.turnoId, tx)
-        if (clienteId === null) throw noEncontrado("Turno")
-      }
-      const giftCardId = await pagarConGiftCard(this.giftCards, d, d.turnoId ? `Turno #${d.turnoId}` : (d.descripcion ?? "Cobro en el local"), tx)
-      return this.cobros.registrar({ ...cobro, clienteId, giftCardId }, tx)
-    })
+    let clienteId: number | null = null
+    if (d.turnoId) {
+      clienteId = await turnosConectados(this.turnos).clienteDelTurno(d.turnoId, tx)
+      if (clienteId === null) throw noEncontrado("Turno")
+    }
+    const giftCardId = await pagarConGiftCard(this.giftCards, d, d.turnoId ? `Turno #${d.turnoId}` : (d.descripcion ?? "Cobro en el local"), tx)
+    return this.cobros.registrar({ ...cobro, clienteId, giftCardId }, tx)
   }
 }
 

@@ -17,6 +17,9 @@ export const nuevoCobro = z.object({
   giftCard: z.string().trim().max(20).optional(),
 })
 
+/** Uno, o varios juntos (un turno pagado una parte con cada medio): se guardan todos o ninguno. */
+export const nuevosCobros = z.union([nuevoCobro, z.array(nuevoCobro).min(1).max(6)])
+
 const credencial = (nombre: string) => z.string().trim().regex(/^(APP_USR|TEST)-[\w-]{20,}$/, `${nombre} empieza con APP_USR- o TEST-`)
 
 export const credenciales = z.object({

@@ -3,14 +3,14 @@ import { useCallback, useState } from "react"
 import { api } from "../../../shared/lib/api"
 import { useApi } from "../../../shared/lib/useApi"
 import type { CobroElegido } from "../../payments/lib/medios"
-import { registrarCobro } from "../../payments/api/caja.api"
+import { cobrarTurno } from "../../payments/api/caja.api"
 
 export type EstadoTurno = "reservado" | "confirmado" | "completado" | "ausente" | "cancelado"
 
 export type Turno = {
   id: number
   estado: EstadoTurno
-  /** Solo en cancelados: "clienta" si lo canceló ella desde la web ("Mi turno"). */
+  /** Solo en cancelados. "clienta": turnos viejos, de cuando se podía cancelar desde la web. */
   canceladoPor: "local" | "clienta" | "sistema" | null
   /** Lo que ya entró a la caja por este turno (seña + lo cobrado al terminar). */
   cobrado: number
@@ -114,7 +114,7 @@ export function useAgenda(desde: string, hasta: string) {
   /** Cobrar lo que falta de un turno ya completado (por ejemplo, pagó después). */
   const cobrar = useCallback(
     async (id: number, cobros: CobroElegido[]) => {
-      for (const cobro of cobros) await registrarCobro({ ...cobro, concepto: "turno", turnoId: id })
+      await cobrarTurno(id, cobros)
       recargar()
     },
     [recargar],

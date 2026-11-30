@@ -2,7 +2,7 @@ import { useState } from "react"
 import type { FormEvent } from "react"
 import Panel from "../../../shared/components/Panel"
 import { Cargando, ErrorCarga } from "../../../shared/components/EstadoCarga"
-import { ApiError } from "../../../shared/lib/api"
+import { API_URL, ApiError } from "../../../shared/lib/api"
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "../../../shared/lib/styles"
 import { desconectar, guardarCredenciales, probarConexion } from "../api/mercadopago.api"
 import type { useMercadoPago } from "../api/mercadopago.api"
@@ -10,7 +10,6 @@ import AvisoOk from "../../../shared/components/AvisoOk"
 import Icono from "../../../shared/components/Icono"
 
 const campo = `${inputClass} py-3 text-base font-mono`
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
 
 /** Conectar Mercado Pago. El backend prueba las credenciales antes de guardarlas (cifradas). */
 export default function PanelMercadoPago({ estado }: { estado: ReturnType<typeof useMercadoPago> }) {

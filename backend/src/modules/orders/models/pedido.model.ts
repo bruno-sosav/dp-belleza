@@ -49,6 +49,12 @@ export function resultadoDelPago(pedido: PedidoParaPagar, pago: Pick<PagoDePedid
   return { aplicar: true, estado: pedido.estado === "pendiente" ? "confirmado" : pedido.estado }
 }
 
+/** Minutos para pagar con Mercado Pago: después el pedido se cancela solo y el stock vuelve. */
+export const PAGO_PEDIDO_MINUTOS = 30
+
+/** Hasta cuándo se puede pagar un pedido creado en `creadoEn` ("2026-10-20 14:30:00", hora del local). */
+export const venceElPago = (creadoEn: string) => new Date(new Date(creadoEn.replace(" ", "T")).getTime() + PAGO_PEDIDO_MINUTOS * 60_000)
+
 /** Se puede (volver a) pagar mientras el pedido espere el pago y no esté cancelado. */
 export const sePuedePagar = (p: Pick<PedidoParaPagar, "estado" | "pagoEstado">) => p.pagoEstado === "pendiente" && p.estado === "pendiente"
 

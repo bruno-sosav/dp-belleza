@@ -42,6 +42,7 @@ export const pasarelaMercadoPago: PasarelaDeSenas = {
       referencia: referenciaDeSena(d.turnoId),
       vuelta: { exito: vuelta, pendiente: vuelta, error: vuelta },
       ...(config.apiPublicUrl ? { notificacion: `${config.apiPublicUrl}/api/mercadopago/webhook` } : {}),
+      vence: d.vence,
     })
   },
   consultarPago: (id) => pagos.consultarPago(id),
