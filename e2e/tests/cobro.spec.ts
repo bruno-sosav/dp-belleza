@@ -12,9 +12,9 @@ test.describe.serial("Cobro con dos medios de pago", () => {
     const headers = { Authorization: `Bearer ${(await login.json()).token}` }
     const servicio = ((await (await request.get(`${API}/api/turnos/servicios`)).json()) as { id: number; price: number }[])[0]
     const clienta = await request.post(`${API}/api/admin/clientes`, { headers, data: { nombre: "Cobro E2E", telefono: "223 555-9802" } })
-    // Hoy a las 00:00 ya pasó: entra como completado y sin cobrar.
-    const hoy = new Date()
-    const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`
+    // Hoy a las 00:00 ya pasó: entra como completado y sin cobrar. "Hoy" en el local: el CI corre en UTC,
+    // y de noche en Argentina allá ya es mañana.
+    const fecha = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date())
     const turno = await request.post(`${API}/api/admin/turnos`, {
       headers,
       data: { clienteId: (await clienta.json()).id, servicioId: servicio.id, fecha, hora: "00:00", fueraDeHorario: true },
