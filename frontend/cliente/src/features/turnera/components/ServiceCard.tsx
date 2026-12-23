@@ -47,7 +47,7 @@ export default function ServiceCard({ service }: { service: Service }) {
 
         <div className="mt-5 flex items-end justify-between gap-3 border-t border-ink/10 pt-4">
           <div>
-            <p className="text-[0.6rem] uppercase tracking-[0.16em] text-ink-soft/70">Desde</p>
+            <p className="text-[0.6rem] uppercase tracking-[0.16em] text-ink-soft/70">Precio</p>
             <p className="font-display text-2xl font-semibold text-ink">{formatPrice(service.price)}</p>
           </div>
 
